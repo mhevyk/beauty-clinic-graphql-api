@@ -1,10 +1,16 @@
-import { Post, PostCategory, User } from "./types";
+import { Post, PostCategory, User, UserRole } from "./schema.graphql";
+
+const adminRole: UserRole = {
+  id: "1",
+  name: "ADMIN",
+};
 
 // TODO: replace mock data with actual data
 const mockUser: User = {
   id: "1",
   name: "John Doe",
   posts: [],
+  role: adminRole,
 };
 
 const mockCategory1: PostCategory = {
@@ -19,6 +25,12 @@ const mockCategory2: PostCategory = {
 
 export const categories = [mockCategory1, mockCategory2];
 
+const comment: any = {
+  id: "1",
+  user_id: "1",
+  content: "Content",
+};
+
 export const mockPosts: Post[] = [
   {
     id: "1",
@@ -28,9 +40,9 @@ export const mockPosts: Post[] = [
     image_url: "https://example.com/image1.jpg",
     estimated_read_time: "10 mins",
     created_at: new Date("2024-02-25"),
-    views_count: 100,
-    likes_count: 20,
-    comments: [],
+    views_count: 0,
+    likes_count: 0,
+    comments: [comment, comment, comment],
     author: mockUser,
     categories: [mockCategory1, mockCategory2],
   },
