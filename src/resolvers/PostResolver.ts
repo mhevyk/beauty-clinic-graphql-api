@@ -1,20 +1,20 @@
 import { Arg, FieldResolver, Int, Query, Resolver, Root } from "type-graphql";
 import { Post } from "../schema.graphql";
-import { mockPosts } from "../data";
 import APIError from "../errors/APIError";
+import prisma from "../database";
 
 @Resolver(Post)
 export default class PostResolver {
   @Query(() => [Post])
-  posts(): Post[] {
-    return mockPosts;
+  async posts() {
+    return await prisma.post.findMany();
   }
 
   @Query(() => Post)
-  post(@Arg("id") id: string) {
-    const post = mockPosts[Number(id)];
+  async post(@Arg("id") id: string) {
+    const post = await prisma.post.findFirst({ where: { id } });
 
-    if (post === undefined) {
+    if (post === null) {
       throw APIError.NotFound("Post was not found");
     }
 
@@ -22,7 +22,7 @@ export default class PostResolver {
   }
 
   @FieldResolver(() => Int)
-  comments_count(@Root() post: Post): number {
+  async comments_count(@Root() post: Post) {
     return post.comments.length;
   }
 }

@@ -1,0 +1,57 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model UserRole {
+  id    String @id @default(cuid())
+  name  String @unique
+  users User[]
+}
+
+model PostCategory {
+  id    String @id @default(cuid())
+  name  String @unique
+  posts Post[]
+}
+
+model User {
+  id       String    @id @default(cuid())
+  name     String
+  role     UserRole  @relation(fields: [role_id], references: [id])
+  role_id  String    @map("role_id")
+  posts    Post[]
+  comments Comment[]
+}
+
+model Comment {
+  id      String @id @default(cuid())
+  content String
+  user_id String @map("user_id")
+  user    User   @relation(fields: [user_id], references: [id])
+}
+
+model Post {
+  id                  String         @id @default(cuid())
+  title               String
+  subtitle            String
+  content             String
+  image_url           String
+  estimated_read_time String
+  created_at          DateTime       @default(now())
+  views_count         Int            @default(0)
+  likes_count         Int            @default(0)
+  author_id           String
+  author              User           @relation(fields: [author_id], references: [id])
+  categories          PostCategory[]
+}
