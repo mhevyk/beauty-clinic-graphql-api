@@ -1,18 +1,26 @@
-import { Arg, FieldResolver, Int, Query, Resolver, Root } from "type-graphql";
+import {
+  Arg,
+  Ctx,
+  FieldResolver,
+  Int,
+  Query,
+  Resolver,
+  Root,
+} from "type-graphql";
 import { Post } from "../schema.graphql";
 import APIError from "../errors/APIError";
-import prisma from "../database";
+import { ServerContext } from "../types";
 
 @Resolver(Post)
 export default class PostResolver {
   @Query(() => [Post])
-  async posts() {
-    return await prisma.post.findMany();
+  async posts(@Ctx() context: ServerContext) {
+    return await context.db.post.findMany();
   }
 
   @Query(() => Post)
-  async post(@Arg("id") id: string) {
-    const post = await prisma.post.findFirst({ where: { id } });
+  async post(@Arg("id") id: string, @Ctx() context: ServerContext) {
+    const post = await context.db.post.findUnique({ where: { id } });
 
     if (post === null) {
       throw APIError.NotFound("Post was not found");

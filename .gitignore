@@ -107,3 +107,4 @@ dist
 .vscode-test
 
 prisma/dev.db
+prisma/dev.db-journal

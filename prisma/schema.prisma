@@ -27,7 +27,8 @@ model PostCategory {
 
 model User {
   id       String    @id @default(cuid())
-  name     String
+  username String    @unique
+  password String
   role     UserRole  @relation(fields: [role_id], references: [id])
   role_id  String    @map("role_id")
   posts    Post[]
