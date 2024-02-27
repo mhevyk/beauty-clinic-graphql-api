@@ -1,32 +1,7 @@
 import { Field, ID, Int, ObjectType } from "type-graphql";
-
-@ObjectType()
-export class UserRole {
-  @Field(() => ID) id: string;
-  @Field() name: string;
-}
-
-@ObjectType()
-export class PostCategory {
-  @Field(() => ID) id: string;
-  @Field() name: string;
-}
-
-@ObjectType()
-export class User {
-  @Field(() => ID) id: string;
-  @Field() name: string;
-  @Field(() => [Post]) posts: Post[];
-  @Field(() => UserRole) role: UserRole;
-}
-
-@ObjectType()
-export class Comment {
-  @Field(() => ID) id: string;
-  @Field() content: string;
-  @Field() user_id: string;
-  @Field(() => User) user: User;
-}
+import { User } from "../user/user.types";
+import { PostCategory } from "../category/category.types";
+import { Comment } from "../comment/comment.types";
 
 @ObjectType()
 export class Post {

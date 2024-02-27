@@ -7,12 +7,12 @@ import {
   Resolver,
   Root,
 } from "type-graphql";
-import { Post } from "../schema.graphql";
-import APIError from "../errors/APIError";
-import { ServerContext } from "../types";
+import { Post } from "./post.types";
+import { ServerContext } from "../../types";
+import APIError from "../../errors/APIError";
 
 @Resolver(Post)
-export default class PostResolver {
+export class PostResolver {
   @Query(() => [Post])
   async posts(@Ctx() context: ServerContext) {
     return await context.db.post.findMany();
