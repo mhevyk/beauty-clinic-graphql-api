@@ -8,7 +8,7 @@ import { PrismaClient } from "@prisma/client";
 const PORT = process.env.PORT ?? 4000;
 const prisma = new PrismaClient();
 
-const bootstrap = async () => {
+const start = async () => {
   const schema = await buildSchema({
     resolvers,
     scalarsMap: [{ type: Date, scalar: GraphQLTimestamp }],
@@ -24,4 +24,6 @@ const bootstrap = async () => {
   );
 };
 
-bootstrap().catch((error) => console.log(error));
+start()
+  .catch((error) => console.log(error))
+  .finally(async () => await prisma.$disconnect());
