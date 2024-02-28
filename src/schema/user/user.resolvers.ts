@@ -1,0 +1,11 @@
+import { Ctx, Query, Resolver } from "type-graphql";
+import { User } from "./user.types";
+import { ServerContext } from "../../types";
+
+@Resolver(User)
+export class UserResolver {
+  @Query(() => [User])
+  async users(@Ctx() context: ServerContext) {
+    return await context.db.user.findMany({ include: { role: true } });
+  }
+}
