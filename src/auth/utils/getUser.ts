@@ -2,10 +2,10 @@ import { Request } from "express";
 import jwt from "jsonwebtoken";
 
 function getTokenPayload(token: string) {
-  return jwt.verify(token, "SECRET");
+  return jwt.verify(token, process.env.JWT_SECRET!);
 }
 
-export function getUserId(req: Request) {
+export function getUser(req: Request) {
   const authhorizationHeader = req.headers.authorization;
 
   if (!authhorizationHeader) {

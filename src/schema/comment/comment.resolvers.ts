@@ -13,7 +13,7 @@ export class CommentResolver {
     return await context.db.comment.create({
       data: {
         content: args.content,
-        user_id: context.userId,
+        user_id: context.user.userId,
       },
     });
   }
