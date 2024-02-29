@@ -1,6 +1,6 @@
 import { Ctx, Query, Resolver } from "type-graphql";
 import { PostCategory } from "./category.types";
-import { ServerContext } from "../../types";
+import { ServerContext } from "../../types/types";
 
 @Resolver(PostCategory)
 export class PostCategoryResolver {

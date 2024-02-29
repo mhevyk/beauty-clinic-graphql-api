@@ -8,7 +8,7 @@ import {
   Root,
 } from "type-graphql";
 import { Post } from "./post.types";
-import { ServerContext } from "../../types";
+import { ServerContext } from "../../types/types";
 import APIError from "../../errors/APIError";
 
 @Resolver(Post)
