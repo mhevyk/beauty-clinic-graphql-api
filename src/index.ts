@@ -3,15 +3,15 @@ import express from "express";
 import { ApolloServer } from "apollo-server-express";
 import { PrismaClient } from "@prisma/client";
 import { schema } from "./schema";
-import { ServerContext } from "./types";
+import { getUserId } from "./auth/utils/getUserId";
 
 const PORT = process.env.PORT ?? 4000;
 const prisma = new PrismaClient();
 
 const start = async () => {
-  const server = new ApolloServer<ServerContext>({
+  const server = new ApolloServer({
     schema,
-    context: () => ({ db: prisma }),
+    context: ({ req }) => ({ db: prisma, userId: getUserId(req) }),
   });
   await server.start();
 
