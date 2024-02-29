@@ -3,6 +3,7 @@ declare global {
     interface ProcessEnv {
       readonly PORT: number;
       readonly JWT_SECRET: string;
+      readonly DATABASE_URL: string;
     }
   }
 }
