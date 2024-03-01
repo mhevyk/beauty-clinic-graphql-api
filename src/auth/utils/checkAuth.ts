@@ -3,12 +3,13 @@ import { ServerContext } from "../../types/types";
 
 // NOTE: roles are passed to @Authorized decorator
 const checkAuth: AuthChecker<ServerContext> = async ({ context }, roles) => {
-  if (roles.length === 0) {
-    return context.user !== null;
+  const user = context.user;
+
+  if (user === null) {
+    return false;
   }
 
-  const isValidRole = roles.some((role) => role === context.user.role);
-  return isValidRole;
+  return roles.some((role) => role === user.role);
 };
 
 export default checkAuth;

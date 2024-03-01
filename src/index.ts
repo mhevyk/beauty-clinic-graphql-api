@@ -18,7 +18,9 @@ const start = async () => {
   const app = express();
   server.applyMiddleware({ app });
   app.listen(PORT, () =>
-    console.log(`🚀 GraphQL server ready at http://localhost:${PORT}/graphql`)
+    console.log(
+      `🚀 GraphQL server ready at http://localhost:${PORT}${server.graphqlPath}`
+    )
   );
 };
 
