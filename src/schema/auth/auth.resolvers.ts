@@ -1,17 +1,23 @@
-import { Args, Ctx, Mutation, Resolver } from "type-graphql";
+import { Args, Ctx, Mutation, Query, Resolver } from "type-graphql";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { ServerContext } from "../../types/types";
 import APIError from "../../errors/APIError";
 import { AuthPayload, AuthResponse } from "./auth.types";
+import { User as DBUser } from "@prisma/client";
+import { User } from "../user/user.types";
+
+function createToken(user: DBUser) {
+  return jwt.sign({ userId: user.id }, process.env.JWT_SECRET!, {
+    expiresIn: "1h",
+  });
+}
 
 @Resolver()
 export class AuthResolver {
   @Mutation(() => AuthResponse)
   async signup(@Args() args: AuthPayload, @Ctx() context: ServerContext) {
-    const candidate = await context.db.user.findUnique({
-      where: { username: args.username },
-    });
+    const candidate = await this.findUserByUsername(args.username, context);
 
     if (candidate !== null) {
       throw APIError.BadRequest("User already exists in database");
@@ -35,45 +41,53 @@ export class AuthResolver {
       },
     });
 
-    // TODO: replace with env secret
-    const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET!);
-
     return {
-      token,
-      user: {
-        id: user.id,
-        name: user.username,
-        role: role,
-        posts: [],
-      },
+      token: createToken(user),
+      user,
     };
   }
 
   @Mutation(() => AuthResponse)
   async login(@Args() args: AuthPayload, @Ctx() context: ServerContext) {
-    const user = await context.db.user.findUnique({
-      where: { username: args.username },
-    });
+    const user = await this.findUserByUsername(args.username, context);
 
     if (user === null) {
-      throw APIError.BadRequest(
-        `Користувач з ім'ям ${args.username} не знайдений`
-      );
+      throw APIError.BadRequest(`User ${args.username} was not found`);
     }
 
     const arePasswordEqual = await bcrypt.compare(args.password, user.password);
 
     if (!arePasswordEqual) {
-      throw APIError.BadRequest("Неправильний пароль");
+      throw APIError.BadRequest("Invalid password");
     }
 
-    // TODO: replace with env secret
-    const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET!);
-
     return {
-      token,
-      secret: process.env.JWT_SECRET,
+      token: createToken(user),
       user,
     };
+  }
+
+  @Query(() => User, { nullable: true })
+  async me(@Ctx() context: ServerContext) {
+    const userId = context.user?.userId;
+
+    if (!userId) {
+      return null;
+    }
+
+    return context.db.user.findUnique({
+      where: { id: userId },
+      include: { role: true },
+    });
+  }
+
+  private async findUserByUsername(
+    username: string,
+    @Ctx() context: ServerContext
+  ) {
+    return await context.db.user.findUnique({
+      where: { username },
+      include: { role: true },
+    });
   }
 }

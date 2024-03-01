@@ -14,36 +14,38 @@ datasource db {
 }
 
 model UserRole {
-  id    String @id @default(cuid())
+  id    BigInt @id @default(autoincrement())
   name  String @unique
   users User[]
 }
 
 model PostCategory {
-  id    String @id @default(cuid())
+  id    BigInt @id @default(autoincrement())
   name  String @unique
   posts Post[]
 }
 
 model User {
-  id       String    @id @default(cuid())
+  id       BigInt    @id @default(autoincrement())
   username String    @unique
   password String
-  role     UserRole  @relation(fields: [role_id], references: [id]) 
-  role_id  String
+  role     UserRole  @relation(fields: [role_id], references: [id])
+  role_id  BigInt
   posts    Post[]
   comments Comment[]
 }
 
 model Comment {
-  id      String @id @default(cuid())
+  id      BigInt @id @default(autoincrement())
   content String
-  user_id String
+  user_id BigInt
   user    User   @relation(fields: [user_id], references: [id])
+  post_id BigInt
+  post    Post   @relation(fields: [post_id], references: [id])
 }
 
 model Post {
-  id                  String         @id @default(cuid())
+  id                  BigInt         @id @default(autoincrement())
   title               String
   subtitle            String
   content             String
@@ -52,7 +54,8 @@ model Post {
   created_at          DateTime       @default(now())
   views_count         Int            @default(0)
   likes_count         Int            @default(0)
-  author_id           String
+  author_id           BigInt
   author              User           @relation(fields: [author_id], references: [id])
   categories          PostCategory[]
+  comment             Comment[]
 }

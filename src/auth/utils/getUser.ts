@@ -2,7 +2,11 @@ import { Request } from "express";
 import jwt from "jsonwebtoken";
 
 function getTokenPayload(token: string) {
-  return jwt.verify(token, process.env.JWT_SECRET!);
+  try {
+    return jwt.verify(token, process.env.JWT_SECRET!);
+  } catch (error) {
+    return null;
+  }
 }
 
 export function getUser(req: Request) {

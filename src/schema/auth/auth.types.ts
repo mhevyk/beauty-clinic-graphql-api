@@ -13,8 +13,8 @@ export class AuthResponse {
 
 @ArgsType()
 export class AuthPayload {
-  @IsNotEmpty()
-  @MinLength(3, { message: "Min length 3" })
+  @IsNotEmpty({ message: "Username cannot be empty" })
+  @MinLength(3, { message: "Username should be at least 3 characters long" })
   @Field()
   username: string;
 
