@@ -1,34 +1,37 @@
 -- CreateTable
 CREATE TABLE "UserRole" (
-    "id" TEXT NOT NULL PRIMARY KEY,
+    "id" BIGINT NOT NULL PRIMARY KEY,
     "name" TEXT NOT NULL
 );
 
 -- CreateTable
 CREATE TABLE "PostCategory" (
-    "id" TEXT NOT NULL PRIMARY KEY,
+    "id" BIGINT NOT NULL PRIMARY KEY,
     "name" TEXT NOT NULL
 );
 
 -- CreateTable
 CREATE TABLE "User" (
-    "id" TEXT NOT NULL PRIMARY KEY,
-    "name" TEXT NOT NULL,
-    "role_id" TEXT NOT NULL,
+    "id" BIGINT NOT NULL PRIMARY KEY,
+    "username" TEXT NOT NULL,
+    "password" TEXT NOT NULL,
+    "role_id" BIGINT NOT NULL,
     CONSTRAINT "User_role_id_fkey" FOREIGN KEY ("role_id") REFERENCES "UserRole" ("id") ON DELETE RESTRICT ON UPDATE CASCADE
 );
 
 -- CreateTable
 CREATE TABLE "Comment" (
-    "id" TEXT NOT NULL PRIMARY KEY,
+    "id" BIGINT NOT NULL PRIMARY KEY,
     "content" TEXT NOT NULL,
-    "user_id" TEXT NOT NULL,
-    CONSTRAINT "Comment_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "User" ("id") ON DELETE RESTRICT ON UPDATE CASCADE
+    "user_id" BIGINT NOT NULL,
+    "post_id" BIGINT NOT NULL,
+    CONSTRAINT "Comment_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "User" ("id") ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT "Comment_post_id_fkey" FOREIGN KEY ("post_id") REFERENCES "Post" ("id") ON DELETE RESTRICT ON UPDATE CASCADE
 );
 
 -- CreateTable
 CREATE TABLE "Post" (
-    "id" TEXT NOT NULL PRIMARY KEY,
+    "id" BIGINT NOT NULL PRIMARY KEY,
     "title" TEXT NOT NULL,
     "subtitle" TEXT NOT NULL,
     "content" TEXT NOT NULL,
@@ -37,14 +40,14 @@ CREATE TABLE "Post" (
     "created_at" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "views_count" INTEGER NOT NULL DEFAULT 0,
     "likes_count" INTEGER NOT NULL DEFAULT 0,
-    "author_id" TEXT NOT NULL,
+    "author_id" BIGINT NOT NULL,
     CONSTRAINT "Post_author_id_fkey" FOREIGN KEY ("author_id") REFERENCES "User" ("id") ON DELETE RESTRICT ON UPDATE CASCADE
 );
 
 -- CreateTable
 CREATE TABLE "_PostToPostCategory" (
-    "A" TEXT NOT NULL,
-    "B" TEXT NOT NULL,
+    "A" BIGINT NOT NULL,
+    "B" BIGINT NOT NULL,
     CONSTRAINT "_PostToPostCategory_A_fkey" FOREIGN KEY ("A") REFERENCES "Post" ("id") ON DELETE CASCADE ON UPDATE CASCADE,
     CONSTRAINT "_PostToPostCategory_B_fkey" FOREIGN KEY ("B") REFERENCES "PostCategory" ("id") ON DELETE CASCADE ON UPDATE CASCADE
 );
@@ -54,6 +57,9 @@ CREATE UNIQUE INDEX "UserRole_name_key" ON "UserRole"("name");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "PostCategory_name_key" ON "PostCategory"("name");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "User_username_key" ON "User"("username");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "_PostToPostCategory_AB_unique" ON "_PostToPostCategory"("A", "B");

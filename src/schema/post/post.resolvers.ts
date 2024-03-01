@@ -3,6 +3,7 @@ import {
   Ctx,
   FieldResolver,
   Int,
+  Mutation,
   Query,
   Resolver,
   Root,
@@ -19,7 +20,7 @@ export class PostResolver {
   }
 
   @Query(() => Post)
-  async post(@Arg("id") id: string, @Ctx() context: ServerContext) {
+  async post(@Arg("id") id: number, @Ctx() context: ServerContext) {
     const post = await context.db.post.findUnique({ where: { id } });
 
     if (post === null) {

@@ -1,7 +1,8 @@
 import { PrismaClient } from "@prisma/client";
 
 export type UserPayload = {
-  userId: string;
+  userId: number;
+  role: string;
 };
 
 export type ServerContext = {

@@ -15,4 +15,8 @@ export class CreateCommentArgs {
   @IsNotEmpty()
   @Field()
   content: string;
+
+  @IsNotEmpty()
+  @Field()
+  post_id: number;
 }

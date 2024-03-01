@@ -1,4 +1,4 @@
-import { Args, Ctx, Mutation, Query, Resolver } from "type-graphql";
+import { Args, Authorized, Ctx, Mutation, Query, Resolver } from "type-graphql";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { ServerContext } from "../../types/types";
@@ -7,10 +7,15 @@ import { AuthPayload, AuthResponse } from "./auth.types";
 import { User as DBUser } from "@prisma/client";
 import { User } from "../user/user.types";
 
+// TODO: fix type
 function createToken(user: DBUser) {
-  return jwt.sign({ userId: user.id }, process.env.JWT_SECRET!, {
-    expiresIn: "1h",
-  });
+  return jwt.sign(
+    { userId: user.id, role: (user as any).role.name as string },
+    process.env.JWT_SECRET!,
+    {
+      expiresIn: "1h",
+    }
+  );
 }
 
 @Resolver()

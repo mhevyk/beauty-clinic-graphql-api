@@ -14,6 +14,7 @@ export class CommentResolver {
       data: {
         content: args.content,
         user_id: context.user.userId,
+        post_id: args.post_id
       },
     });
   }
