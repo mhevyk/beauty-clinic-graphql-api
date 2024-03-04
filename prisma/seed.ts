@@ -28,8 +28,6 @@ async function createAdmin(roles: UserRole[]) {
 
   const hashedPassword = await bcrypt.hash(process.env.ADMIN_PASSWORD!, 10);
 
-  console.log(process.env.ADMIN_USERNAME, hashedPassword, adminRole.id);
-
   return await prisma.user.create({
     data: {
       username: process.env.ADMIN_USERNAME!,
