@@ -1,5 +1,5 @@
-import { Ctx, Query, Resolver } from "type-graphql";
-import { PostCategory } from "./category.types";
+import { Args, Authorized, Ctx, Mutation, Query, Resolver } from "type-graphql";
+import { CreateCategoryArgs, PostCategory } from "./category.types";
 import { ServerContext } from "../../types/types";
 
 @Resolver(PostCategory)
@@ -7,5 +7,18 @@ export class PostCategoryResolver {
   @Query(() => [PostCategory])
   async categories(@Ctx() context: ServerContext) {
     return await context.db.postCategory.findMany();
+  }
+
+  @Authorized(["ADMIN"])
+  @Mutation(() => PostCategory)
+  async createCategory(
+    @Args() args: CreateCategoryArgs,
+    @Ctx() context: ServerContext
+  ) {
+    return await context.db.postCategory.create({
+      data: {
+        name: args.name,
+      },
+    });
   }
 }
