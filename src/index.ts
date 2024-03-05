@@ -4,6 +4,7 @@ import { ApolloServer, ApolloServerExpressConfig } from "apollo-server-express";
 import { PrismaClient } from "@prisma/client";
 import { schema } from "./schema";
 import { getUser } from "./utils/getUser";
+import { formatError } from "./utils/formatError";
 
 const PORT = process.env.PORT ?? 4000;
 const prisma = new PrismaClient();
@@ -11,6 +12,7 @@ const prisma = new PrismaClient();
 const serverConfig: ApolloServerExpressConfig = {
   schema,
   context: ({ req }) => ({ db: prisma, user: getUser(req) }),
+  formatError,
 };
 
 const start = async () => {
