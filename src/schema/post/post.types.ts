@@ -11,7 +11,10 @@ export class Post {
   @Field() summary: string;
   @Field() content: string;
   @Field() image_url: string;
-  @Field(() => Int) estimated_read_time: number;
+  @Field(() => Int, {
+    description: "Represents post estimated read time in minutes",
+  })
+  estimated_read_time: number;
   @Field() created_at: Date;
   @Field(() => Int) views_count: number;
   @Field(() => Int) likes_count: number;
@@ -40,7 +43,9 @@ export class CreatePostArgs {
   image_url: string;
 
   @IsNotEmpty()
-  @Field(() => Int)
+  @Field(() => Int, {
+    description: "Represents post estimated read time in minutes",
+  })
   estimated_read_time: number;
 
   @IsNotEmpty()
@@ -51,5 +56,5 @@ export class CreatePostArgs {
   @IsArray()
   @ArrayMinSize(1)
   @Field(() => [Int])
-  categoryIds: number[];
+  category_ids: number[];
 }

@@ -7,7 +7,9 @@ import {
 
 @Resolver()
 export class ContactFormEntryResolver {
-  @Mutation(() => ContactFormEntry)
+  @Mutation(() => ContactFormEntry, {
+    description: "Create request to contact from user via contact form",
+  })
   async createContactFormEntry(
     @Args() args: CreateContactFormEntryArgs,
     @Ctx() context: ServerContext

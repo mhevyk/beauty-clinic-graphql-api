@@ -10,7 +10,7 @@ export class PostCategoryResolver {
   }
 
   @Authorized(["ADMIN"])
-  @Mutation(() => PostCategory)
+  @Mutation(() => PostCategory, { description: "Create category for posts" })
   async createCategory(
     @Args() args: CreateCategoryArgs,
     @Ctx() context: ServerContext

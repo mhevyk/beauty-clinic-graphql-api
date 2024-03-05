@@ -57,7 +57,7 @@ export class PostResolver {
         author: { connect: { id: args.author_id } },
         image_url: args.image_url,
         categories: {
-          connect: args.categoryIds.map((categoryId) => ({ id: categoryId })),
+          connect: args.category_ids.map((categoryId) => ({ id: categoryId })),
         },
       },
     });

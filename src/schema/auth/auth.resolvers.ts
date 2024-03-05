@@ -20,7 +20,7 @@ function createToken(user: DBUser) {
 
 @Resolver()
 export class AuthResolver {
-  @Mutation(() => AuthResponse)
+  @Mutation(() => AuthResponse, { description: "Register a new user" })
   async signUp(@Args() args: SignUpArgs, @Ctx() context: ServerContext) {
     const candidate = await context.db.user.findFirst({
       where: { OR: [{ username: args.username }, { email: args.email }] },
@@ -50,7 +50,9 @@ export class AuthResolver {
     };
   }
 
-  @Mutation(() => AuthResponse)
+  @Mutation(() => AuthResponse, {
+    description: "Authenticate user (login)",
+  })
   async signIn(@Args() args: SignInArgs, @Ctx() context: ServerContext) {
     const user = await this.findUserByUserNameOrEmail(
       args.username_or_email,
@@ -73,7 +75,10 @@ export class AuthResolver {
     };
   }
 
-  @Query(() => User, { nullable: true })
+  @Query(() => User, {
+    nullable: true,
+    description: "Return user if user is authenticated and null otherwise",
+  })
   async me(@Ctx() context: ServerContext) {
     const userId = context.user?.userId;
 
