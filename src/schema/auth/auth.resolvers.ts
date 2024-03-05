@@ -1,9 +1,9 @@
-import { Args, Authorized, Ctx, Mutation, Query, Resolver } from "type-graphql";
+import { Args, Ctx, Mutation, Query, Resolver } from "type-graphql";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { ServerContext } from "../../types/types";
 import APIError from "../../errors/APIError";
-import { AuthPayload, AuthResponse } from "./auth.types";
+import { AuthResponse, LoginArgs, SignupArgs } from "./auth.types";
 import { User as DBUser } from "@prisma/client";
 import { User } from "../user/user.types";
 
@@ -21,8 +21,10 @@ function createToken(user: DBUser) {
 @Resolver()
 export class AuthResolver {
   @Mutation(() => AuthResponse)
-  async signup(@Args() args: AuthPayload, @Ctx() context: ServerContext) {
-    const candidate = await this.findUserByUsername(args.username, context);
+  async signup(@Args() args: SignupArgs, @Ctx() context: ServerContext) {
+    const candidate = await context.db.user.findFirst({
+      where: { OR: [{ username: args.username }, { email: args.email }] },
+    });
 
     if (candidate !== null) {
       throw APIError.BadRequest("User already exists in database");
@@ -30,19 +32,15 @@ export class AuthResolver {
 
     const hashedPassword = await bcrypt.hash(args.password, 10);
 
-    const role = await context.db.userRole.findUnique({
-      where: { name: "USER" },
-    });
-
-    if (role === null) {
-      throw APIError.BadRequest("Cannot create user");
-    }
-
     const user = await context.db.user.create({
       data: {
+        email: args.email,
         username: args.username,
         password: hashedPassword,
-        role_id: role.id,
+        role: { connect: { name: "USER" } },
+      },
+      include: {
+        role: true,
       },
     });
 
@@ -53,11 +51,14 @@ export class AuthResolver {
   }
 
   @Mutation(() => AuthResponse)
-  async login(@Args() args: AuthPayload, @Ctx() context: ServerContext) {
-    const user = await this.findUserByUsername(args.username, context);
+  async login(@Args() args: LoginArgs, @Ctx() context: ServerContext) {
+    const user = await this.findUserByUserNameOrEmail(
+      args.username_or_email,
+      context
+    );
 
     if (user === null) {
-      throw APIError.BadRequest(`User ${args.username} was not found`);
+      throw APIError.BadRequest(`User was not found`);
     }
 
     const arePasswordEqual = await bcrypt.compare(args.password, user.password);
@@ -86,12 +87,17 @@ export class AuthResolver {
     });
   }
 
-  private async findUserByUsername(
-    username: string,
+  private async findUserByUserNameOrEmail(
+    usernameOrEmail: string,
     @Ctx() context: ServerContext
   ) {
-    return await context.db.user.findUnique({
-      where: { username },
+    const emailRegex = /^\S+@\S+\.\S+$/;
+    const searchCondition = emailRegex.test(usernameOrEmail)
+      ? "email"
+      : "username";
+
+    return await context.db.user.findFirst({
+      where: { [searchCondition]: usernameOrEmail },
       include: { role: true },
     });
   }

@@ -1,5 +1,7 @@
 import {
   Arg,
+  Args,
+  Authorized,
   Ctx,
   FieldResolver,
   Int,
@@ -8,7 +10,7 @@ import {
   Resolver,
   Root,
 } from "type-graphql";
-import { Post } from "./post.types";
+import { CreatePostArgs, Post } from "./post.types";
 import { ServerContext } from "../../types/types";
 import APIError from "../../errors/APIError";
 
@@ -16,7 +18,17 @@ import APIError from "../../errors/APIError";
 export class PostResolver {
   @Query(() => [Post])
   async posts(@Ctx() context: ServerContext) {
-    return await context.db.post.findMany();
+    return await context.db.post.findMany({
+      include: {
+        author: {
+          include: {
+            role: true,
+          },
+        },
+        comments: true,
+        categories: true,
+      },
+    });
   }
 
   @Query(() => Post)
@@ -30,8 +42,29 @@ export class PostResolver {
     return post;
   }
 
+  @Authorized(["ADMIN"])
+  @Mutation(() => Post)
+  async createPost(
+    @Args() args: CreatePostArgs,
+    @Ctx() context: ServerContext
+  ) {
+    return await context.db.post.create({
+      data: {
+        title: args.title,
+        summary: args.summary,
+        content: args.content,
+        estimated_read_time: args.estimated_read_time,
+        author: { connect: { id: args.author_id } },
+        image_url: args.image_url,
+        categories: {
+          connect: args.categoryIds.map((categoryId) => ({ id: categoryId })),
+        },
+      },
+    });
+  }
+
   @FieldResolver(() => Int)
-  async comments_count(@Root() post: Post) {
+  comments_count(@Root() post: Post) {
     return post.comments.length;
   }
 }

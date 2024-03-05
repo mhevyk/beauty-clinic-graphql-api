@@ -30,9 +30,10 @@ async function createAdmin(roles: UserRole[]) {
 
   return await prisma.user.create({
     data: {
+      email: process.env.ADMIN_EMAIL!,
       username: process.env.ADMIN_USERNAME!,
       password: hashedPassword,
-      role_id: adminRole.id,
+      role: { connect: { id: adminRole.id } },
     },
   });
 }

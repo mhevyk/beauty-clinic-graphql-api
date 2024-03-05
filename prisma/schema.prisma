@@ -26,36 +26,47 @@ model PostCategory {
 }
 
 model User {
-  id       Int       @id @default(autoincrement())
-  username String    @unique
-  password String
-  role     UserRole  @relation(fields: [role_id], references: [id])
-  role_id  Int
-  posts    Post[]
-  comments Comment[]
+  id         Int       @id @default(autoincrement())
+  email      String    @unique
+  password   String
+  username   String
+  role       UserRole  @relation(fields: [role_id], references: [id])
+  role_id    Int
+  posts      Post[]
+  comments   Comment[]
+  created_at DateTime  @default(now())
+}
+
+model ContactFormEntry {
+  id         Int      @id @default(autoincrement())
+  username   String
+  email      String
+  message    String
+  created_at DateTime @default(now())
 }
 
 model Comment {
-  id      Int    @id @default(autoincrement())
-  content String
-  user_id Int
-  user    User   @relation(fields: [user_id], references: [id])
-  post_id Int
-  post    Post   @relation(fields: [post_id], references: [id])
+  id         Int      @id @default(autoincrement())
+  content    String
+  user_id    Int
+  user       User     @relation(fields: [user_id], references: [id])
+  post_id    Int
+  post       Post     @relation(fields: [post_id], references: [id])
+  created_at DateTime @default(now())
 }
 
 model Post {
   id                  Int            @id @default(autoincrement())
   title               String
-  subtitle            String
+  summary             String
   content             String
   image_url           String
-  estimated_read_time String
-  created_at          DateTime       @default(now())
+  estimated_read_time Int
   views_count         Int            @default(0)
   likes_count         Int            @default(0)
   author_id           Int
   author              User           @relation(fields: [author_id], references: [id])
   categories          PostCategory[]
-  comment             Comment[]
+  comments            Comment[]
+  created_at          DateTime       @default(now())
 }
