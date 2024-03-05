@@ -12,7 +12,7 @@ export class AuthResponse {
 }
 
 @ArgsType()
-export class SignupArgs {
+export class SignUpArgs {
   @IsNotEmpty({ message: "Username cannot be empty" })
   @MinLength(3)
   @Field()
@@ -32,7 +32,7 @@ export class SignupArgs {
 }
 
 @ArgsType()
-export class LoginArgs {
+export class SignInArgs {
   @IsNotEmpty()
   @MinLength(3)
   @Field()

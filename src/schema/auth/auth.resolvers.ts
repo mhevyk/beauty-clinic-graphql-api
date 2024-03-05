@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { ServerContext } from "../../types/types";
 import APIError from "../../errors/APIError";
-import { AuthResponse, LoginArgs, SignupArgs } from "./auth.types";
+import { AuthResponse, SignInArgs, SignUpArgs } from "./auth.types";
 import { User as DBUser } from "@prisma/client";
 import { User } from "../user/user.types";
 
@@ -21,7 +21,7 @@ function createToken(user: DBUser) {
 @Resolver()
 export class AuthResolver {
   @Mutation(() => AuthResponse)
-  async signup(@Args() args: SignupArgs, @Ctx() context: ServerContext) {
+  async signUp(@Args() args: SignUpArgs, @Ctx() context: ServerContext) {
     const candidate = await context.db.user.findFirst({
       where: { OR: [{ username: args.username }, { email: args.email }] },
     });
@@ -51,7 +51,7 @@ export class AuthResolver {
   }
 
   @Mutation(() => AuthResponse)
-  async login(@Args() args: LoginArgs, @Ctx() context: ServerContext) {
+  async signIn(@Args() args: SignInArgs, @Ctx() context: ServerContext) {
     const user = await this.findUserByUserNameOrEmail(
       args.username_or_email,
       context
