@@ -1,18 +1,20 @@
 import "reflect-metadata";
 import express from "express";
-import { ApolloServer } from "apollo-server-express";
+import { ApolloServer, ApolloServerExpressConfig } from "apollo-server-express";
 import { PrismaClient } from "@prisma/client";
 import { schema } from "./schema";
-import { getUser } from "./auth/utils/getUser";
+import { getUser } from "./utils/getUser";
 
 const PORT = process.env.PORT ?? 4000;
 const prisma = new PrismaClient();
 
+const serverConfig: ApolloServerExpressConfig = {
+  schema,
+  context: ({ req }) => ({ db: prisma, user: getUser(req) }),
+};
+
 const start = async () => {
-  const server = new ApolloServer({
-    schema,
-    context: ({ req }) => ({ db: prisma, user: getUser(req) }),
-  });
+  const server = new ApolloServer(serverConfig);
   await server.start();
 
   const app = express();
