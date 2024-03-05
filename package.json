@@ -4,6 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "postinstall": "npm run db:generate",
     "compile": "rimraf ./dist && tsc",
     "build": "npm run compile",
     "start": "npm run build && node dist/index.js",
