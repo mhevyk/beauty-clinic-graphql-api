@@ -4,14 +4,13 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "build": "rimraf ./dist && tsc",
+    "compile": "rimraf ./dist && tsc",
+    "build": "npm run compile && npm run db:migrate -- --name initial && npm run db:generate",
     "start": "npm run build && node dist/index.js",
     "start:dev": "nodemon",
-    "start:prod": "npm run db:setup && npm run start",
     "db:migrate": "npx prisma migrate dev",
     "db:generate": "npx prisma generate",
     "db:seed": "npx prisma db seed",
-    "db:setup": "npm run db:migrate && npm run db:generate",
     "db-schema:format": "npx prisma format"
   },
   "keywords": [],
