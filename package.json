@@ -5,8 +5,9 @@
   "main": "index.js",
   "scripts": {
     "build": "rimraf ./dist && tsc",
+    "start": "npm run build && node dist/index.js",
     "start:dev": "nodemon",
-    "start": "npm run build && npm run db:setup && node dist/index.js",
+    "start:prod": "npm run db:setup && npm run start",
     "db:migrate": "npx prisma migrate dev",
     "db:generate": "npx prisma generate",
     "db:seed": "npx prisma db seed",
