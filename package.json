@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "compile": "rimraf ./dist && tsc",
-    "build": "npm run db:generate && npm run compile",
+    "build": "npm run compile",
     "start": "npm run build && node dist/index.js",
     "start:dev": "nodemon",
     "db:migrate": "npx prisma migrate dev",
