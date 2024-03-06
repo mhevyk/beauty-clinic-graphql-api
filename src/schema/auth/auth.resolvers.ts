@@ -1,21 +1,23 @@
 import { Args, Ctx, Mutation, Query, Resolver } from "type-graphql";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import { ServerContext } from "../../types/types";
+import { ServerContext, UserPayload } from "../../types/types";
 import APIError from "../../errors/APIError";
 import { AuthResponse, SignInArgs, SignUpArgs } from "./auth.types";
-import { User as DBUser } from "@prisma/client";
+import { User as DBUser, UserRole } from "@prisma/client";
 import { User } from "../user/user.types";
 
-// TODO: fix type
-function createToken(user: DBUser) {
-  return jwt.sign(
-    { userId: user.id, role: (user as any).role.name as string },
-    process.env.JWT_SECRET!,
-    {
-      expiresIn: "1h",
-    }
-  );
+type UserWithRole = DBUser & { role: UserRole };
+
+function createToken(user: UserWithRole) {
+  const payload: UserPayload = {
+    userId: user.id,
+    role: user.role.name,
+  };
+
+  return jwt.sign(payload, process.env.JWT_SECRET!, {
+    expiresIn: "1h",
+  });
 }
 
 @Resolver()
@@ -24,6 +26,7 @@ export class AuthResolver {
   async signUp(@Args() args: SignUpArgs, @Ctx() context: ServerContext) {
     const candidate = await context.db.user.findFirst({
       where: { OR: [{ username: args.username }, { email: args.email }] },
+      include: { role: true },
     });
 
     if (candidate !== null) {
