@@ -5,5 +5,6 @@ import { UserRole } from "../role/role.types";
 export class User {
   @Field(() => ID) id: string;
   @Field() username: string;
+  @Field() email: string;
   @Field(() => UserRole) role: UserRole;
 }
