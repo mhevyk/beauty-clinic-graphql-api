@@ -5,11 +5,14 @@
   "main": "index.js",
   "scripts": {
     "build": "rimraf ./dist && tsc",
-    "start:dev": "nodemon",
+    "vercel-build": "npm run db:deploy",
     "start": "npm run build && node dist/index.js",
+    "start:dev": "nodemon",
     "db:migrate": "npx prisma migrate dev",
     "db:generate": "npx prisma generate",
-    "db:seed": "npx prisma db seed"
+    "db:seed": "npx prisma db seed",
+    "db:deploy": "npx prisma migrate deploy && npm run db:generate",
+    "db-schema:format": "npx prisma format"
   },
   "keywords": [],
   "author": "",
@@ -29,6 +32,7 @@
   },
   "dependencies": {
     "@prisma/client": "^5.10.2",
+    "@vercel/postgres": "^0.7.2",
     "apollo-server-express": "^3.13.0",
     "bcryptjs": "^2.4.3",
     "class-validator": "^0.14.1",

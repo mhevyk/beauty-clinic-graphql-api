@@ -1,8 +1,6 @@
-# Get posts
-POST http://localhost:4000/graphql HTTP/1.1
-Host: localhost:4000
+POST http://localhost:4000/graphql
 Content-Type: application/json
 
 {
-  "query": "query PostsQuery { posts { title, content } }"
+  "query": "query { users { id, username, role {name} } }"
 }
