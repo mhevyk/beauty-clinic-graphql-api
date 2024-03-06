@@ -4,8 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "compile": "rimraf ./dist && tsc",
-    "build": "npm run compile && npm run db:deploy",
+    "build": "rimraf ./dist && tsc",
+    "vercel-build": "npm run db:deploy",
     "start": "npm run build && node dist/index.js",
     "start:dev": "nodemon",
     "db:migrate": "npx prisma migrate dev",
@@ -32,6 +32,7 @@
   },
   "dependencies": {
     "@prisma/client": "^5.10.2",
+    "@vercel/postgres": "^0.7.2",
     "apollo-server-express": "^3.13.0",
     "bcryptjs": "^2.4.3",
     "class-validator": "^0.14.1",
