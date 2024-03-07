@@ -9,8 +9,8 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url = env("POSTGRES_PRISMA_URL") // uses connection pooling
+  provider  = "postgresql"
+  url       = env("POSTGRES_PRISMA_URL") // uses connection pooling
   directUrl = env("POSTGRES_URL_NON_POOLING") // uses a direct connection
 }
 
@@ -57,17 +57,16 @@ model Comment {
 }
 
 model Post {
-  id                  Int            @id @default(autoincrement())
-  title               String
-  summary             String
-  content             String
-  image_url           String
-  estimated_read_time Int
-  views_count         Int            @default(0)
-  likes_count         Int            @default(0)
-  author_id           Int
-  author              User           @relation(fields: [author_id], references: [id])
-  categories          PostCategory[]
-  comments            Comment[]
-  created_at          DateTime       @default(now())
+  id          Int            @id @default(autoincrement())
+  title       String
+  summary     String
+  content     String
+  image_url   String
+  views_count Int            @default(0)
+  likes_count Int            @default(0)
+  author_id   Int
+  author      User           @relation(fields: [author_id], references: [id])
+  categories  PostCategory[]
+  comments    Comment[]
+  created_at  DateTime       @default(now())
 }

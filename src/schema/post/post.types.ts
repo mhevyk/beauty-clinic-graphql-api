@@ -2,7 +2,7 @@ import { ArgsType, Field, ID, Int, ObjectType } from "type-graphql";
 import { User } from "../user/user.types";
 import { PostCategory } from "../category/category.types";
 import { Comment } from "../comment/comment.types";
-import { ArrayMinSize, IsArray, IsNotEmpty } from "class-validator";
+import { ArrayMinSize, IsArray, IsNotEmpty, IsUrl } from "class-validator";
 
 @ObjectType()
 export class Post {
@@ -18,7 +18,7 @@ export class Post {
   @Field() created_at: Date;
   @Field(() => Int) views_count: number;
   @Field(() => Int) likes_count: number;
-  @Field(() => Int) comments_count?: number;
+  @Field(() => Int) comments_count: number;
   @Field(() => [Comment]) comments: Comment[];
   @Field(() => User) author: User;
   @Field(() => [PostCategory]) categories: PostCategory[];
@@ -39,14 +39,9 @@ export class CreatePostArgs {
   content: string;
 
   @IsNotEmpty()
+  @IsUrl()
   @Field()
   image_url: string;
-
-  @IsNotEmpty()
-  @Field(() => Int, {
-    description: "Represents post estimated read time in minutes",
-  })
-  estimated_read_time: number;
 
   @IsNotEmpty()
   @Field(() => Int)

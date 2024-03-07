@@ -17,7 +17,7 @@ import APIError from "../../errors/APIError";
 @Resolver(Post)
 export class PostResolver {
   @Query(() => [Post])
-  async posts(@Ctx() context: ServerContext) {
+  public async posts(@Ctx() context: ServerContext) {
     return await context.db.post.findMany({
       include: {
         author: {
@@ -32,7 +32,7 @@ export class PostResolver {
   }
 
   @Query(() => Post)
-  async post(@Arg("id") id: number, @Ctx() context: ServerContext) {
+  public async post(@Arg("id") id: number, @Ctx() context: ServerContext) {
     const post = await context.db.post.findUnique({ where: { id } });
 
     if (post === null) {
@@ -44,7 +44,7 @@ export class PostResolver {
 
   @Authorized(["ADMIN"])
   @Mutation(() => Post)
-  async createPost(
+  public async createPost(
     @Args() args: CreatePostArgs,
     @Ctx() context: ServerContext
   ) {
@@ -53,7 +53,6 @@ export class PostResolver {
         title: args.title,
         summary: args.summary,
         content: args.content,
-        estimated_read_time: args.estimated_read_time,
         author: { connect: { id: args.author_id } },
         image_url: args.image_url,
         categories: {
@@ -64,7 +63,20 @@ export class PostResolver {
   }
 
   @FieldResolver(() => Int)
-  comments_count(@Root() post: Post) {
+  public estimated_read_time(@Root() post: Post) {
+    const MARKDOWN_PATTERN = /<\/?[^>]+(>|$)/g;
+    const WORDS_PER_MINUTE_READING_SPEED = 200;
+
+    const cleanedMakdown = post.content.replace(MARKDOWN_PATTERN, "");
+    const wordsCount = cleanedMakdown.split(/\s/g).length;
+    const estimatedReadTime = Math.ceil(
+      wordsCount / WORDS_PER_MINUTE_READING_SPEED
+    );
+    return estimatedReadTime;
+  }
+
+  @FieldResolver(() => Int)
+  public comments_count(@Root() post: Post) {
     return post.comments.length;
   }
 }
