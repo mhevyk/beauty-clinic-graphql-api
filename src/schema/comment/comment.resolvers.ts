@@ -6,7 +6,7 @@ import { ServerContext } from "../../types/types";
 export class CommentResolver {
   @Authorized()
   @Mutation(() => Comment)
-  async createComment(
+  public async createComment(
     @Args() args: CreateCommentArgs,
     @Ctx() context: ServerContext
   ) {
@@ -14,7 +14,7 @@ export class CommentResolver {
       data: {
         content: args.content,
         user_id: context.user.userId,
-        post_id: args.post_id
+        post_id: args.post_id,
       },
     });
   }

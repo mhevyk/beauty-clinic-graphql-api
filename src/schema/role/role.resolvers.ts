@@ -5,7 +5,7 @@ import { ServerContext } from "../../types/types";
 @Resolver(UserRole)
 export class UserRoleResolver {
   @Query(() => [UserRole])
-  async roles(@Ctx() context: ServerContext) {
+  public async roles(@Ctx() context: ServerContext) {
     return context.db.userRole.findMany();
   }
 }

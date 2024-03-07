@@ -1,17 +1,18 @@
 import { Args, Authorized, Ctx, Mutation, Query, Resolver } from "type-graphql";
 import { CreateCategoryArgs, PostCategory } from "./category.types";
 import { ServerContext } from "../../types/types";
+import { ROLES } from "../../constants";
 
 @Resolver(PostCategory)
 export class PostCategoryResolver {
   @Query(() => [PostCategory])
-  async categories(@Ctx() context: ServerContext) {
+  public async categories(@Ctx() context: ServerContext) {
     return await context.db.postCategory.findMany();
   }
 
-  @Authorized(["ADMIN"])
+  @Authorized([ROLES.ADMIN])
   @Mutation(() => PostCategory, { description: "Create category for posts" })
-  async createCategory(
+  public async createCategory(
     @Args() args: CreateCategoryArgs,
     @Ctx() context: ServerContext
   ) {

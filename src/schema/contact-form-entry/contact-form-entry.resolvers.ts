@@ -10,7 +10,7 @@ export class ContactFormEntryResolver {
   @Mutation(() => ContactFormEntry, {
     description: "Create request to contact from user via contact form",
   })
-  async createContactFormEntry(
+  public async createContactFormEntry(
     @Args() args: CreateContactFormEntryArgs,
     @Ctx() context: ServerContext
   ) {

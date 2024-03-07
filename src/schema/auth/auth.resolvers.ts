@@ -1,29 +1,16 @@
 import { Args, Ctx, Mutation, Query, Resolver } from "type-graphql";
 import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
-import { ServerContext, UserPayload } from "../../types/types";
+import { ServerContext } from "../../types/types";
 import APIError from "../../errors/APIError";
 import { AuthResponse, SignInArgs, SignUpArgs } from "./auth.types";
-import { User as DBUser, UserRole } from "@prisma/client";
 import { User } from "../user/user.types";
-
-type UserWithRole = DBUser & { role: UserRole };
-
-function createToken(user: UserWithRole) {
-  const payload: UserPayload = {
-    userId: user.id,
-    role: user.role.name,
-  };
-
-  return jwt.sign(payload, process.env.JWT_SECRET!, {
-    expiresIn: "1h",
-  });
-}
+import { createToken } from "../../utils/createToken";
+import { ROLES } from "../../constants";
 
 @Resolver()
 export class AuthResolver {
   @Mutation(() => AuthResponse, { description: "Register a new user" })
-  async signUp(@Args() args: SignUpArgs, @Ctx() context: ServerContext) {
+  public async signUp(@Args() args: SignUpArgs, @Ctx() context: ServerContext) {
     const candidate = await context.db.user.findFirst({
       where: { OR: [{ username: args.username }, { email: args.email }] },
       include: { role: true },
@@ -40,7 +27,7 @@ export class AuthResolver {
         email: args.email,
         username: args.username,
         password: hashedPassword,
-        role: { connect: { name: "USER" } },
+        role: { connect: { name: ROLES.USER } },
       },
       include: {
         role: true,
@@ -56,7 +43,7 @@ export class AuthResolver {
   @Mutation(() => AuthResponse, {
     description: "Authenticate user (login)",
   })
-  async signIn(@Args() args: SignInArgs, @Ctx() context: ServerContext) {
+  public async signIn(@Args() args: SignInArgs, @Ctx() context: ServerContext) {
     const user = await this.findUserByUserNameOrEmail(
       args.username_or_email,
       context
@@ -82,7 +69,7 @@ export class AuthResolver {
     nullable: true,
     description: "Return user if user is authenticated and null otherwise",
   })
-  async me(@Ctx() context: ServerContext) {
+  public async me(@Ctx() context: ServerContext) {
     const userId = context.user?.userId;
 
     if (!userId) {

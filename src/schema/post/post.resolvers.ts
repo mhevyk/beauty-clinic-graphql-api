@@ -13,6 +13,7 @@ import {
 import { CreatePostArgs, Post } from "./post.types";
 import { ServerContext } from "../../types/types";
 import APIError from "../../errors/APIError";
+import { ROLES } from "../../constants";
 
 @Resolver(Post)
 export class PostResolver {
@@ -42,7 +43,7 @@ export class PostResolver {
     return post;
   }
 
-  @Authorized(["ADMIN"])
+  @Authorized([ROLES.ADMIN])
   @Mutation(() => Post)
   public async createPost(
     @Args() args: CreatePostArgs,
