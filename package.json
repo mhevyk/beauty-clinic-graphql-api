@@ -8,7 +8,8 @@
     "vercel-build": "npm run db:deploy",
     "start": "npm run build && node dist/index.js",
     "start:dev": "nodemon",
-    "db:migrate": "npx prisma migrate dev",
+    "db:migrate:dev": "dotenvx run --env-file=.env.development -- npx prisma migrate dev",
+    "db:migrate:prod": "dotenvx run --env-file=.env.production -- npx prisma migrate deploy",
     "db:generate": "npx prisma generate",
     "db:seed": "npx prisma db seed",
     "db:deploy": "npx prisma migrate deploy && npm run db:generate",
@@ -31,6 +32,7 @@
     "seed": "ts-node prisma/seed.ts"
   },
   "dependencies": {
+    "@dotenvx/dotenvx": "^0.25.0",
     "@prisma/client": "^5.10.2",
     "@vercel/postgres": "^0.7.2",
     "apollo-server-express": "^3.13.0",
