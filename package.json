@@ -6,13 +6,15 @@
   "scripts": {
     "build": "rimraf ./dist && tsc",
     "vercel-build": "npm run db:deploy",
-    "start": "npm run build && node dist/index.js",
-    "start:dev": "nodemon",
+    "start": "dotenvx run --env-file=.env.production -- npm run build && node dist/index.js",
+    "start:dev": "dotenvx run --env-file=.env.development -- nodemon",
     "db:migrate:dev": "dotenvx run --env-file=.env.development -- npx prisma migrate dev",
     "db:migrate:prod": "dotenvx run --env-file=.env.production -- npx prisma migrate deploy",
-    "db:generate": "npx prisma generate",
-    "db:seed": "npx prisma db seed",
-    "db:deploy": "npx prisma migrate deploy && npm run db:generate",
+    "db:generate:dev": "dotenvx run --env-file=.env.development -- npx prisma generate",
+    "db:generate:prod": "dotenvx run --env-file=.env.production -- npx prisma generate",
+    "db:seed:dev": "dotenvx run --env-file=.env.development -- npx prisma db seed",
+    "db:seed:prod": "dotenvx run --env-file=.env.production -- npx prisma db seed",
+    "db:deploy": "npm run db:migrate:prod && npm run db:generate:prod",
     "db-schema:format": "npx prisma format"
   },
   "keywords": [],
@@ -41,6 +43,7 @@
     "express": "^4.18.2",
     "graphql": "^15.5.0",
     "jsonwebtoken": "^9.0.2",
+    "recaptcha-node": "^0.2.0",
     "reflect-metadata": "^0.2.1",
     "type-graphql": "^1.1.1"
   }

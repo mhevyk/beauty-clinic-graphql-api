@@ -8,6 +8,7 @@ declare global {
       readonly ADMIN_EMAIL: string;
       readonly ADMIN_USERNAME: string;
       readonly ADMIN_PASSWORD: string;
+      readonly RECATCHA_KEY: string;
     }
   }
 }
