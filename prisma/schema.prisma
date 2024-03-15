@@ -27,15 +27,17 @@ model PostCategory {
 }
 
 model User {
-  id         Int       @id @default(autoincrement())
-  email      String    @unique
-  password   String
-  username   String
-  role       UserRole  @relation(fields: [role_id], references: [id])
-  role_id    Int
-  posts      Post[]
-  comments   Comment[]
-  created_at DateTime  @default(now())
+  id           Int       @id @default(autoincrement())
+  email        String    @unique
+  password     String
+  username     String
+  phone_number String?
+  role         UserRole  @relation(fields: [role_id], references: [id])
+  role_id      Int
+  posts        Post[]
+  comments     Comment[]
+  created_at   DateTime  @default(now())
+  orders       Order[]
 }
 
 model ContactFormEntry {
@@ -69,4 +71,48 @@ model Post {
   categories  PostCategory[]
   comments    Comment[]
   created_at  DateTime       @default(now())
+}
+
+model Employee {
+  id                 Int         @id @default(autoincrement())
+  name               String
+  available          Boolean     @default(true)
+  treatment_sessions OrderItem[]
+}
+
+model Treatment {
+  id                 Int                @id @default(autoincrement())
+  price_per_unit     Float
+  duration           Int
+  image_url          String
+  treatment_sessions TreatmentSession[]
+}
+
+model TreatmentSession {
+  id                   Int         @id @default(autoincrement())
+  session_date         DateTime
+  booked_session_times String[]
+  treatment_id         Int
+  treatment            Treatment   @relation(fields: [treatment_id], references: [id])
+  order_items          OrderItem[]
+}
+
+model OrderItem {
+  id                   Int              @id @default(autoincrement())
+  treatment_session_id Int
+  treatment_session    TreatmentSession @relation(fields: [treatment_session_id], references: [id])
+  employee_id          Int
+  employee             Employee         @relation(fields: [employee_id], references: [id])
+  order_id             Int?
+  order                Order?           @relation(fields: [order_id], references: [id])
+  quantity             Int
+}
+
+model Order {
+  id               Int         @id @default(autoincrement())
+  user_id          Int
+  user             User        @relation(fields: [user_id], references: [id])
+  message          String?
+  ordered_sessions OrderItem[]
+  created_at       DateTime    @default(now())
 }
