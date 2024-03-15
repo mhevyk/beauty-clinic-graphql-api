@@ -74,7 +74,7 @@ class BaseCreateOrderArgs {
 @InputType()
 export class AuthorizedCreateOrderArgs extends BaseCreateOrderArgs {
   @IsNotEmpty()
-  @Field(() => ID)
+  @Field(() => Int)
   user_id: number;
 }
 

@@ -3,7 +3,7 @@ import { UserRole } from "../role/role.types";
 
 @ObjectType()
 export class User {
-  @Field(() => ID) id: string;
+  @Field(() => ID) id: number;
   @Field() username: string;
   @Field() email: string;
   @Field(() => UserRole) role: UserRole;
