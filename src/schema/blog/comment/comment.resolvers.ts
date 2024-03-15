@@ -1,6 +1,6 @@
 import { Args, Authorized, Ctx, Mutation, Resolver } from "type-graphql";
 import { Comment, CreateCommentArgs } from "./comment.types";
-import { ServerContext } from "../../types/types";
+import { ServerContext } from "../../../types/types";
 
 @Resolver(Comment)
 export class CommentResolver {

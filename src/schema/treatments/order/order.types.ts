@@ -8,7 +8,7 @@ import {
   ID,
   Float,
 } from "type-graphql";
-import { User } from "../user/user.types";
+import { User } from "../../users/user/user.types";
 import { TreatmentSession } from "../treatment-session/treatment-session.types";
 import { Employee } from "../employee/employee.types";
 

@@ -1,11 +1,11 @@
 import { Args, Ctx, Mutation, Query, Resolver } from "type-graphql";
 import bcrypt from "bcryptjs";
-import { ServerContext } from "../../types/types";
-import APIError from "../../errors/APIError";
+import { ServerContext } from "../../../types/types";
+import APIError from "../../../errors/APIError";
 import { AuthResponse, SignInArgs, SignUpArgs } from "./auth.types";
 import { User } from "../user/user.types";
-import { createToken } from "../../utils/createToken";
-import { ROLES } from "../../constants";
+import { createToken } from "../../../utils/createToken";
+import { ROLES } from "../../../constants";
 
 @Resolver()
 export class AuthResolver {

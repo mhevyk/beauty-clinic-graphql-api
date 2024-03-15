@@ -1,7 +1,7 @@
 import { Args, Authorized, Ctx, Mutation, Query, Resolver } from "type-graphql";
 import { CreateCategoryArgs, PostCategory } from "./category.types";
-import { ServerContext } from "../../types/types";
-import { ROLES } from "../../constants";
+import { ServerContext } from "../../../types/types";
+import { ROLES } from "../../../constants";
 
 @Resolver(PostCategory)
 export class PostCategoryResolver {

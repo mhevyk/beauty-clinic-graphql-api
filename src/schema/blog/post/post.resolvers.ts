@@ -11,9 +11,9 @@ import {
   Root,
 } from "type-graphql";
 import { CreatePostArgs, Post } from "./post.types";
-import { ServerContext } from "../../types/types";
-import APIError from "../../errors/APIError";
-import { ROLES } from "../../constants";
+import { ServerContext } from "../../../types/types";
+import APIError from "../../../errors/APIError";
+import { ROLES } from "../../../constants";
 
 @Resolver(Post)
 export class PostResolver {

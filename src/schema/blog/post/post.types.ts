@@ -1,5 +1,5 @@
 import { ArgsType, Field, ID, Int, ObjectType } from "type-graphql";
-import { User } from "../user/user.types";
+import { User } from "../../users/user/user.types";
 import { PostCategory } from "../category/category.types";
 import { Comment } from "../comment/comment.types";
 import { ArrayMinSize, IsArray, IsNotEmpty, IsUrl } from "class-validator";

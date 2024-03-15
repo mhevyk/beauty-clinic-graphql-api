@@ -1,6 +1,6 @@
 import { Ctx, Query, Resolver } from "type-graphql";
 import { User } from "./user.types";
-import { ServerContext } from "../../types/types";
+import { ServerContext } from "../../../types/types";
 
 @Resolver(User)
 export class UserResolver {

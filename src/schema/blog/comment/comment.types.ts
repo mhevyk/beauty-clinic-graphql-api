@@ -1,5 +1,5 @@
 import { ArgsType, Field, ID, ObjectType } from "type-graphql";
-import { User } from "../user/user.types";
+import { User } from "../../users/user/user.types";
 import { IsNotEmpty } from "class-validator";
 
 @ObjectType()

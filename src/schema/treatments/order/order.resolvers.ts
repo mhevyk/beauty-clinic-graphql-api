@@ -8,7 +8,7 @@ import {
   Resolver,
   Root,
 } from "type-graphql";
-import { ServerContext } from "../../types/types";
+import { ServerContext } from "../../../types/types";
 import {
   AuthorizedCreateOrderArgs,
   NonAuthorizedCreateOrderArgs,
