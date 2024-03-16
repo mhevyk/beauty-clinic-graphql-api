@@ -27,10 +27,6 @@ type ErrorResponse = {
 export function formatError(error: GraphQLError): ErrorResponse {
   const originalError = error.originalError;
 
-  if (process.env.NODE_ENV === "development") {
-    console.log(originalError);
-  }
-
   if (originalError instanceof APIError) {
     return {
       message: originalError.message,
@@ -48,13 +44,8 @@ export function formatError(error: GraphQLError): ErrorResponse {
     };
   }
 
-  const errorCode = error.extensions?.code ?? "INTERNAL_SERVER_ERROR";
-
   return {
-    message:
-      errorCode === "INTERNAL_SERVER_ERROR"
-        ? "Internav server error"
-        : error.message,
-    code: errorCode,
+    message: error.message,
+    code: error.extensions?.code ?? "INTERNAL_SERVER_ERROR",
   };
 }
