@@ -1,4 +1,4 @@
-import { MiddlewareFn } from "type-graphql";
+import { ArgumentValidationError, MiddlewareFn } from "type-graphql";
 import APIError from "../errors/APIError";
 
 const ErrorMiddleware: MiddlewareFn = async (_, next) => {
@@ -9,7 +9,7 @@ const ErrorMiddleware: MiddlewareFn = async (_, next) => {
       console.log(error);
     }
 
-    if (error instanceof APIError) {
+    if (error instanceof APIError || error instanceof ArgumentValidationError) {
       throw error;
     }
 
