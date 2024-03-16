@@ -82,6 +82,7 @@ model Employee {
 
 model Treatment {
   id                 Int                @id @default(autoincrement())
+  name               String
   price_per_unit     Float
   duration           Int
   image_url          String
