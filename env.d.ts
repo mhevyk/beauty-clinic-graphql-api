@@ -10,6 +10,7 @@ declare global {
       readonly ADMIN_USERNAME: string;
       readonly ADMIN_PASSWORD: string;
       readonly RECATCHA_KEY: string;
+      readonly BLOB_READ_WRITE_TOKEN: string;
     }
   }
 }
