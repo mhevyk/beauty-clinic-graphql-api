@@ -26,9 +26,7 @@ export class FileUploadResolver {
     @Arg("image", () => Upload, { validate: false })
     upload: Promise<FileUpload>
   ): Promise<UploadResponse> {
-    const resolvedUpload = await upload;
-
-    const { filename, mimetype, createReadStream } = resolvedUpload;
+    const { filename, mimetype, createReadStream } = await upload;
 
     if (!mimetype.startsWith("image/")) {
       throw APIError.BadRequest("Only image files are allowed.");
