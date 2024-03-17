@@ -45,7 +45,7 @@ export class AuthResolver {
   })
   public async signIn(@Args() args: SignInArgs, @Ctx() context: ServerContext) {
     const user = await this.findUserByUserNameOrEmail(
-      args.username_or_email,
+      args.usernameOrEmail,
       context
     );
 

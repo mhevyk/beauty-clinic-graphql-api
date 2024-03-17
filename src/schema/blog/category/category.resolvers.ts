@@ -17,9 +17,7 @@ export class PostCategoryResolver {
     @Ctx() context: ServerContext
   ) {
     return await context.db.postCategory.create({
-      data: {
-        name: args.name,
-      },
+      data: { name: args.name },
     });
   }
 }

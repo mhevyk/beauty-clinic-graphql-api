@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsOptional } from "class-validator";
+import { IsNotEmpty, IsOptional, IsPhoneNumber } from "class-validator";
 import {
   Field,
   ArgsType,
@@ -18,7 +18,7 @@ class OrderedTreatmentSession {
   id: number;
 
   @Field(() => TreatmentSession)
-  treatment_session: TreatmentSession;
+  treatmentSession: TreatmentSession;
 
   @Field(() => Treatment)
   treatment: Treatment;
@@ -39,31 +39,31 @@ export class Order {
   message?: string;
 
   @Field(() => [OrderedTreatmentSession])
-  ordered_sessions: OrderedTreatmentSession[];
+  orderedSessions: OrderedTreatmentSession[];
 
   @Field()
-  created_at: Date;
+  createdAt: Date;
 
   @Field(() => Float)
-  total_price: number;
+  totalPrice: number;
 }
 
 @InputType()
 class OrderedTreatmentSessionInput {
   @Field(() => Int)
-  treatment_session_id: number;
+  treatmentSessionId: number;
 
   @Field()
-  treatment_session_time: string;
+  treatmentSessionTime: string;
 
   @Field()
-  treatment_id: number;
+  treatmentId: number;
 
   @Field()
-  treatment_session_date: Date;
+  treatmentSessionDate: Date;
 
   @Field(() => Int)
-  employee_id: number;
+  employeeId: number;
 
   @Field(() => Int)
   quantity: number;
@@ -73,7 +73,7 @@ class OrderedTreatmentSessionInput {
 class BaseCreateOrderArgs {
   @IsNotEmpty()
   @Field(() => [OrderedTreatmentSessionInput])
-  treatment_sessions: OrderedTreatmentSessionInput[];
+  treatmentSessions: OrderedTreatmentSessionInput[];
 
   @IsOptional()
   @Field({ nullable: true })
@@ -81,11 +81,7 @@ class BaseCreateOrderArgs {
 }
 
 @InputType()
-export class AuthorizedCreateOrderArgs extends BaseCreateOrderArgs {
-  @IsNotEmpty()
-  @Field(() => Int)
-  user_id: number;
-}
+export class AuthorizedCreateOrderArgs extends BaseCreateOrderArgs {}
 
 @ArgsType()
 export class NonAuthorizedCreateOrderArgs extends BaseCreateOrderArgs {
@@ -99,5 +95,6 @@ export class NonAuthorizedCreateOrderArgs extends BaseCreateOrderArgs {
 
   @IsNotEmpty()
   @Field()
-  phone_number: string;
+  @IsPhoneNumber()
+  phoneNumber: string;
 }

@@ -1,5 +1,5 @@
 import { ArgsType, Field, ID, ObjectType } from "type-graphql";
-import { IsEmail, IsNotEmpty } from "class-validator";
+import { IsEmail, IsNotEmpty, MaxLength, MinLength } from "class-validator";
 
 @ObjectType()
 export class ContactFormEntry {
@@ -13,6 +13,7 @@ export class ContactFormEntry {
 export class CreateContactFormEntryArgs {
   @IsNotEmpty()
   @Field()
+  @MaxLength(100)
   name: string;
 
   @IsNotEmpty()
@@ -21,6 +22,7 @@ export class CreateContactFormEntryArgs {
   email: string;
 
   @IsNotEmpty()
+  @MinLength(10)
   @Field()
   message: string;
 }

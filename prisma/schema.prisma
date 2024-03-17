@@ -27,96 +27,96 @@ model PostCategory {
 }
 
 model User {
-  id           Int       @id @default(autoincrement())
-  email        String    @unique
-  password     String
-  username     String
-  phone_number String?
-  role         UserRole  @relation(fields: [role_id], references: [id])
-  role_id      Int
-  posts        Post[]
-  comments     Comment[]
-  created_at   DateTime  @default(now())
-  orders       Order[]
+  id          Int       @id @default(autoincrement())
+  email       String    @unique
+  password    String
+  username    String
+  phoneNumber String?
+  role        UserRole  @relation(fields: [roleId], references: [id])
+  roleId      Int
+  posts       Post[]
+  comments    Comment[]
+  createdAt   DateTime  @default(now())
+  orders      Order[]
 }
 
 model ContactFormEntry {
-  id         Int      @id @default(autoincrement())
-  username   String
-  email      String
-  message    String
-  created_at DateTime @default(now())
+  id        Int      @id @default(autoincrement())
+  username  String
+  email     String
+  message   String
+  createdAt DateTime @default(now())
 }
 
 model Comment {
-  id         Int      @id @default(autoincrement())
-  content    String
-  user_id    Int
-  user       User     @relation(fields: [user_id], references: [id])
-  post_id    Int
-  post       Post     @relation(fields: [post_id], references: [id])
-  created_at DateTime @default(now())
+  id        Int      @id @default(autoincrement())
+  content   String
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  postId    Int
+  post      Post     @relation(fields: [postId], references: [id])
+  createdAt DateTime @default(now())
 }
 
 model Post {
-  id          Int            @id @default(autoincrement())
-  title       String
-  summary     String
-  content     String
-  image_url   String
-  views_count Int            @default(0)
-  likes_count Int            @default(0)
-  author_id   Int
-  author      User           @relation(fields: [author_id], references: [id])
-  categories  PostCategory[]
-  comments    Comment[]
-  created_at  DateTime       @default(now())
+  id         Int            @id @default(autoincrement())
+  title      String
+  summary    String
+  content    String
+  imageUrl   String
+  viewsCount Int            @default(0)
+  likesCount Int            @default(0)
+  authorId   Int
+  author     User           @relation(fields: [authorId], references: [id])
+  categories PostCategory[]
+  comments   Comment[]
+  createdAt  DateTime       @default(now())
 }
 
 model Employee {
-  id                 Int                @id @default(autoincrement())
-  name               String
-  available          Boolean            @default(true)
-  order_items        OrderItem[]
-  treatment_sessions TreatmentSession[]
+  id                Int                @id @default(autoincrement())
+  name              String
+  available         Boolean            @default(true)
+  orderItems        OrderItem[]
+  treatmentSessions TreatmentSession[]
 }
 
 model Treatment {
-  id             Int         @id @default(autoincrement())
-  name           String
-  price_per_unit Float
-  duration       Int
-  image_url      String
-  order_items    OrderItem[]
+  id           Int         @id @default(autoincrement())
+  name         String
+  pricePerUnit Float
+  duration     Int
+  imageUrl     String
+  orderItems   OrderItem[]
 }
 
 model TreatmentSession {
-  id           Int         @id @default(autoincrement())
-  session_date DateTime
-  session_time String
-  employee_id  Int
-  employee     Employee    @relation(fields: [employee_id], references: [id])
-  order_items  OrderItem[]
+  id          Int         @id @default(autoincrement())
+  sessionDate DateTime
+  sessionTime String
+  employeeId  Int
+  employee    Employee    @relation(fields: [employeeId], references: [id])
+  orderItems  OrderItem[]
 }
 
 model OrderItem {
-  id                   Int              @id @default(autoincrement())
-  quantity             Int
-  treatment_session    TreatmentSession @relation(fields: [treatment_session_id], references: [id])
-  treatment_session_id Int
-  order_id             Int?
-  order                Order?           @relation(fields: [order_id], references: [id])
-  employee             Employee?        @relation(fields: [employee_id], references: [id])
-  employee_id          Int?
-  treatment            Treatment?       @relation(fields: [treatment_id], references: [id])
-  treatment_id         Int?
+  id                 Int              @id @default(autoincrement())
+  quantity           Int
+  treatmentSession   TreatmentSession @relation(fields: [treatmentSessionId], references: [id])
+  treatmentSessionId Int
+  orderId            Int?
+  order              Order?           @relation(fields: [orderId], references: [id])
+  employee           Employee?        @relation(fields: [employeeId], references: [id])
+  employeeId         Int?
+  treatment          Treatment?       @relation(fields: [treatmentId], references: [id])
+  treatmentId        Int?
 }
 
 model Order {
-  id               Int         @id @default(autoincrement())
-  user_id          Int
-  user             User        @relation(fields: [user_id], references: [id])
-  message          String?
-  ordered_sessions OrderItem[]
-  created_at       DateTime    @default(now())
+  id              Int         @id @default(autoincrement())
+  userId          Int
+  user            User        @relation(fields: [userId], references: [id])
+  message         String?
+  orderedSessions OrderItem[]
+  createdAt       DateTime    @default(now())
 }

@@ -9,7 +9,7 @@ export class RecaptchaResolver {
   @Mutation(() => Boolean)
   public async verifyRecapcha(@Args() args: VerifyRecaptchaArgs) {
     try {
-      const { success } = await recaptchaV2.verify(args.recaptcha_token);
+      const { success } = await recaptchaV2.verify(args.recaptchaToken);
       return success;
     } catch {
       return false;

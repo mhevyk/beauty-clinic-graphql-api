@@ -1,6 +1,7 @@
 import {
   Arg,
   Args,
+  Authorized,
   Ctx,
   FieldResolver,
   Mutation,
@@ -17,10 +18,10 @@ import {
 
 const orderIncludeQueryOptions = {
   user: true,
-  ordered_sessions: {
+  orderedSessions: {
     include: {
       treatment: true,
-      treatment_session: {
+      treatmentSession: {
         include: {
           employee: true,
         },
@@ -46,36 +47,37 @@ export class OrderResolver {
     });
   }
 
+  @Authorized()
   @Mutation(() => Order)
   public async createAuthorizedOrder(
-    @Arg("order_details") orderDetails: AuthorizedCreateOrderArgs,
+    @Arg("orderDetails") orderDetails: AuthorizedCreateOrderArgs,
     @Ctx() context: ServerContext
   ) {
-    const { treatment_sessions, user_id, message } = orderDetails;
+    const { treatmentSessions, message } = orderDetails;
 
     // TODO: add checks if needed
     const order = await context.db.order.create({
       data: {
         message,
-        user: { connect: { id: user_id } },
+        user: { connect: { id: context.user.userId } },
       },
     });
 
-    const orderItemPromises = treatment_sessions.map((orderItemInput) => {
+    const orderItemPromises = treatmentSessions.map((orderItemInput) => {
       return context.db.orderItem.create({
         data: {
           order: { connect: { id: order.id } },
           quantity: orderItemInput.quantity,
           treatment: {
             connect: {
-              id: orderItemInput.treatment_id,
+              id: orderItemInput.treatmentId,
             },
           },
-          treatment_session: {
+          treatmentSession: {
             create: {
-              session_date: orderItemInput.treatment_session_date,
-              session_time: orderItemInput.treatment_session_time,
-              employee: { connect: { id: orderItemInput.employee_id } },
+              sessionDate: orderItemInput.treatmentSessionDate,
+              sessionTime: orderItemInput.treatmentSessionTime,
+              employee: { connect: { id: orderItemInput.employeeId } },
             },
           },
         },
@@ -97,9 +99,9 @@ export class OrderResolver {
   }
 
   @FieldResolver()
-  public async total_price(@Root() order: Order) {
-    return order.ordered_sessions.reduce((sum, { treatment, quantity }) => {
-      return sum + treatment.price_per_unit * quantity;
+  public async totalPrice(@Root() order: Order) {
+    return order.orderedSessions.reduce((sum, { treatment, quantity }) => {
+      return sum + treatment.pricePerUnit * quantity;
     }, 0);
   }
 }

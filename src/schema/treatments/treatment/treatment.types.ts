@@ -1,4 +1,4 @@
-import { IsNotEmpty } from "class-validator";
+import { IsDecimal, IsInt, IsNotEmpty, IsUrl } from "class-validator";
 import { ArgsType, Field, Float, ID, Int, ObjectType } from "type-graphql";
 
 @ArgsType()
@@ -8,23 +8,35 @@ export class CreateTreatmentArgs {
   name: string;
 
   @IsNotEmpty()
+  @IsDecimal()
   @Field(() => Float)
-  price_per_unit: number;
+  pricePerUnit: number;
 
   @IsNotEmpty()
+  @IsInt()
   @Field(() => Int)
   duration: number;
 
   @IsNotEmpty()
+  @IsUrl()
   @Field()
-  image_url: string;
+  imageUrl: string;
 }
 
 @ObjectType()
 export class Treatment {
-  @Field(() => ID) id: string;
-  @Field() name: string;
-  @Field(() => Float) price_per_unit: number;
-  @Field(() => Int) duration: number;
-  @Field() image_url: string;
+  @Field(() => ID)
+  id: string;
+
+  @Field()
+  name: string;
+
+  @Field(() => Float)
+  pricePerUnit: number;
+
+  @Field(() => Int)
+  duration: number;
+
+  @Field()
+  imageUrl: string;
 }

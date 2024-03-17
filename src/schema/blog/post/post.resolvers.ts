@@ -54,17 +54,17 @@ export class PostResolver {
         title: args.title,
         summary: args.summary,
         content: args.content,
-        author: { connect: { id: args.author_id } },
-        image_url: args.image_url,
+        author: { connect: { id: args.authorId } },
+        imageUrl: args.imageUrl,
         categories: {
-          connect: args.category_ids.map((categoryId) => ({ id: categoryId })),
+          connect: args.categoryIds.map((categoryId) => ({ id: categoryId })),
         },
       },
     });
   }
 
   @FieldResolver(() => Int)
-  public estimated_read_time(@Root() post: Post) {
+  public estimatedReadTime(@Root() post: Post) {
     const MARKDOWN_PATTERN = /<\/?[^>]+(>|$)/g;
     const WORDS_PER_MINUTE_READING_SPEED = 200;
 
@@ -77,7 +77,7 @@ export class PostResolver {
   }
 
   @FieldResolver(() => Int)
-  public comments_count(@Root() post: Post) {
+  public commentsCount(@Root() post: Post) {
     return post.comments.length;
   }
 }

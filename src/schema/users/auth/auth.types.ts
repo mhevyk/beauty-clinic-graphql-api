@@ -36,7 +36,7 @@ export class SignInArgs {
   @IsNotEmpty()
   @MinLength(3)
   @Field()
-  username_or_email: string;
+  usernameOrEmail: string;
 
   @IsNotEmpty({ message: "Password cannot be empty" })
   @Length(5, 255, {

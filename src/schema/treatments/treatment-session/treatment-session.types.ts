@@ -7,10 +7,10 @@ export class TreatmentSession {
   id: number;
 
   @Field(() => Date)
-  session_date: Date;
+  sessionDate: Date;
 
   @Field()
-  session_time: string;
+  sessionTime: string;
 
   @Field(() => Employee)
   employee: Employee;

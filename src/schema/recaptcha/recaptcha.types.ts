@@ -5,5 +5,5 @@ import { ArgsType, Field } from "type-graphql";
 export class VerifyRecaptchaArgs {
   @IsNotEmpty()
   @Field()
-  recaptcha_token: string;
+  recaptchaToken: string;
 }

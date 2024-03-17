@@ -20,8 +20,8 @@ export class TreatmentResolver {
       data: {
         name: args.name,
         duration: args.duration,
-        image_url: args.image_url,
-        price_per_unit: args.price_per_unit,
+        imageUrl: args.imageUrl,
+        pricePerUnit: args.pricePerUnit,
       },
     });
   }
