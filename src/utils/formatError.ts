@@ -27,6 +27,10 @@ type ErrorResponse = {
 export function formatError(error: GraphQLError): ErrorResponse {
   const originalError = error.originalError;
 
+  if (process.env.NODE_ENV === "development") {
+    console.log("[GRAPHQL_ERROR]", originalError);
+  }
+
   if (originalError instanceof APIError) {
     return {
       message: originalError.message,
