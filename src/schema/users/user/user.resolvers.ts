@@ -6,6 +6,6 @@ import { ServerContext } from "../../../types/types";
 export class UserResolver {
   @Query(() => [User])
   public async users(@Ctx() context: ServerContext) {
-    return await context.db.user.findMany({ include: { role: true } });
+    return await context.db.user.findMany();
   }
 }

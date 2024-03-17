@@ -3,36 +3,47 @@ import bcrypt from "bcryptjs";
 import { ServerContext } from "../../../types/types";
 import APIError from "../../../errors/APIError";
 import { AuthResponse, SignInArgs, SignUpArgs } from "./auth.types";
-import { User } from "../user/user.types";
 import { createToken } from "../../../utils/createToken";
-import { ROLES } from "../../../constants";
+import { User as DBUser } from "@prisma/client";
+import { User } from "../user/user.types";
 
 @Resolver()
 export class AuthResolver {
   @Mutation(() => AuthResponse, { description: "Register a new user" })
   public async signUp(@Args() args: SignUpArgs, @Ctx() context: ServerContext) {
     const candidate = await context.db.user.findFirst({
-      where: { OR: [{ username: args.username }, { email: args.email }] },
-      include: { role: true },
+      where: { AND: [{ username: args.username }, { email: args.email }] },
     });
 
-    if (candidate !== null) {
+    const isGuest = candidate && candidate.role === "GUEST";
+
+    if (candidate !== null && !isGuest) {
       throw APIError.BadRequest("User already exists in database");
     }
 
     const hashedPassword = await bcrypt.hash(args.password, 10);
 
-    const user = await context.db.user.create({
-      data: {
-        email: args.email,
-        username: args.username,
-        password: hashedPassword,
-        role: { connect: { name: ROLES.USER } },
-      },
-      include: {
-        role: true,
-      },
-    });
+    const sharedData = {
+      password: hashedPassword,
+      role: "USER",
+    } as const;
+
+    let user: DBUser;
+
+    if (isGuest) {
+      user = await context.db.user.update({
+        where: { id: candidate.id },
+        data: sharedData,
+      });
+    } else {
+      user = await context.db.user.create({
+        data: {
+          email: args.email,
+          username: args.username,
+          ...sharedData,
+        },
+      });
+    }
 
     return {
       token: createToken(user),
@@ -51,6 +62,10 @@ export class AuthResolver {
 
     if (user === null) {
       throw APIError.BadRequest(`User was not found`);
+    }
+
+    if (user.role === "GUEST" || user.password === null) {
+      throw APIError.BadRequest("User is guest! Please, signup first!");
     }
 
     const arePasswordEqual = await bcrypt.compare(args.password, user.password);
@@ -78,7 +93,6 @@ export class AuthResolver {
 
     return context.db.user.findUnique({
       where: { id: userId },
-      include: { role: true },
     });
   }
 
@@ -93,7 +107,6 @@ export class AuthResolver {
 
     return await context.db.user.findFirst({
       where: { [searchCondition]: usernameOrEmail },
-      include: { role: true },
     });
   }
 }

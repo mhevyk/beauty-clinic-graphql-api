@@ -21,11 +21,7 @@ export class PostResolver {
   public async posts(@Ctx() context: ServerContext) {
     return await context.db.post.findMany({
       include: {
-        author: {
-          include: {
-            role: true,
-          },
-        },
+        author: true,
         comments: true,
         categories: true,
       },

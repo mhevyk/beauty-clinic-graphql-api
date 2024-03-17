@@ -1,10 +1,5 @@
--- CreateTable
-CREATE TABLE "UserRole" (
-    "id" SERIAL NOT NULL,
-    "name" TEXT NOT NULL,
-
-    CONSTRAINT "UserRole_pkey" PRIMARY KEY ("id")
-);
+-- CreateEnum
+CREATE TYPE "UserRole" AS ENUM ('GUEST', 'USER', 'ADMIN');
 
 -- CreateTable
 CREATE TABLE "PostCategory" (
@@ -18,10 +13,10 @@ CREATE TABLE "PostCategory" (
 CREATE TABLE "User" (
     "id" SERIAL NOT NULL,
     "email" TEXT NOT NULL,
-    "password" TEXT NOT NULL,
+    "password" TEXT,
     "username" TEXT NOT NULL,
     "phoneNumber" TEXT,
-    "roleId" INTEGER NOT NULL,
+    "role" "UserRole" NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "User_pkey" PRIMARY KEY ("id")
@@ -55,7 +50,7 @@ CREATE TABLE "Post" (
     "title" TEXT NOT NULL,
     "summary" TEXT NOT NULL,
     "content" TEXT NOT NULL,
-    "imageUrl" TEXT NOT NULL,
+    "imageUrl" TEXT,
     "viewsCount" INTEGER NOT NULL DEFAULT 0,
     "likesCount" INTEGER NOT NULL DEFAULT 0,
     "authorId" INTEGER NOT NULL,
@@ -79,7 +74,7 @@ CREATE TABLE "Treatment" (
     "name" TEXT NOT NULL,
     "pricePerUnit" DOUBLE PRECISION NOT NULL,
     "duration" INTEGER NOT NULL,
-    "imageUrl" TEXT NOT NULL,
+    "imageUrl" TEXT,
 
     CONSTRAINT "Treatment_pkey" PRIMARY KEY ("id")
 );
@@ -123,9 +118,6 @@ CREATE TABLE "_PostToPostCategory" (
 );
 
 -- CreateIndex
-CREATE UNIQUE INDEX "UserRole_name_key" ON "UserRole"("name");
-
--- CreateIndex
 CREATE UNIQUE INDEX "PostCategory_name_key" ON "PostCategory"("name");
 
 -- CreateIndex
@@ -136,9 +128,6 @@ CREATE UNIQUE INDEX "_PostToPostCategory_AB_unique" ON "_PostToPostCategory"("A"
 
 -- CreateIndex
 CREATE INDEX "_PostToPostCategory_B_index" ON "_PostToPostCategory"("B");
-
--- AddForeignKey
-ALTER TABLE "User" ADD CONSTRAINT "User_roleId_fkey" FOREIGN KEY ("roleId") REFERENCES "UserRole"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "Comment" ADD CONSTRAINT "Comment_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;

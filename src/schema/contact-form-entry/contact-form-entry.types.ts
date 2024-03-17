@@ -1,12 +1,17 @@
 import { ArgsType, Field, ID, ObjectType } from "type-graphql";
 import { IsEmail, IsNotEmpty, MaxLength, MinLength } from "class-validator";
+import { User } from "../users/user/user.types";
 
 @ObjectType()
 export class ContactFormEntry {
-  @Field(() => ID) id: string;
-  @Field() name: string;
-  @Field() email: string;
-  @Field() message: string;
+  @Field(() => ID)
+  id: string;
+
+  @Field(() => User)
+  user: User;
+
+  @Field()
+  message: string;
 }
 
 @ArgsType()

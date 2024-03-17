@@ -1,7 +1,3 @@
-import { Field, ID, ObjectType } from "type-graphql";
+import { ROLES } from "../../../constants";
 
-@ObjectType()
-export class UserRole {
-  @Field(() => ID) id: string;
-  @Field() name: string;
-}
+export type UserRole = (typeof ROLES)[keyof typeof ROLES];

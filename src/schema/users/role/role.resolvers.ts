@@ -1,11 +1,11 @@
 import { Ctx, Query, Resolver } from "type-graphql";
-import { UserRole } from "./role.types";
 import { ServerContext } from "../../../types/types";
+import { ROLES } from "../../../constants";
 
-@Resolver(UserRole)
+@Resolver()
 export class UserRoleResolver {
-  @Query(() => [UserRole])
-  public async roles(@Ctx() context: ServerContext) {
-    return context.db.userRole.findMany();
+  @Query(() => [String])
+  public roles(@Ctx() context: ServerContext) {
+    return Object.keys(ROLES);
   }
 }
