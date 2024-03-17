@@ -5,6 +5,7 @@ import { PrismaClient } from "@prisma/client";
 import { schema } from "./schema";
 import { getUser } from "./utils/getUser";
 import { formatError } from "./utils/formatError";
+import { graphqlUploadExpress } from "graphql-upload-ts";
 
 const PORT = process.env.PORT ?? 4000;
 const prisma = new PrismaClient();
@@ -20,6 +21,9 @@ const start = async () => {
   await server.start();
 
   const app = express();
+
+  app.use(graphqlUploadExpress());
+
   server.applyMiddleware({ app });
   app.listen(PORT, () =>
     console.log(

@@ -9,6 +9,7 @@ import { RecaptchaResolver } from "./recaptcha/recaptcha.resolvers";
 import { UserRoleResolver } from "./users/role/role.resolvers";
 import { TreatmentResolver } from "./treatments/treatment/treatment.resolvers";
 import { UserResolver } from "./users/user/user.resolvers";
+import { FileUploadResolver } from "./file-upload/file-upload.resolvers";
 
 export default [
   PostCategoryResolver,
@@ -22,4 +23,5 @@ export default [
   OrderResolver,
   EmployeeResolver,
   TreatmentResolver,
+  FileUploadResolver,
 ] as const;

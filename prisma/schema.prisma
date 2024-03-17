@@ -63,7 +63,7 @@ model Post {
   title      String
   summary    String
   content    String
-  imageUrl   String
+  imageUrl   String? // optional image url because we can add it later
   viewsCount Int            @default(0)
   likesCount Int            @default(0)
   authorId   Int
@@ -86,7 +86,7 @@ model Treatment {
   name         String
   pricePerUnit Float
   duration     Int
-  imageUrl     String
+  imageUrl     String? // optional image url because we can add it later
   orderItems   OrderItem[]
 }
 
