@@ -1,17 +1,17 @@
 import { Field, ID, ObjectType } from "type-graphql";
-import { Treatment } from "../treatment/treatment.types";
+import { Employee } from "../employee/employee.types";
 
 @ObjectType()
 export class TreatmentSession {
   @Field(() => ID)
   id: number;
 
-  @Field()
+  @Field(() => Date)
   session_date: Date;
 
-  @Field(() => [String])
-  booked_session_times: string[];
+  @Field()
+  session_time: string;
 
-  @Field(() => Treatment)
-  treatment: Treatment;
+  @Field(() => Employee)
+  employee: Employee;
 }

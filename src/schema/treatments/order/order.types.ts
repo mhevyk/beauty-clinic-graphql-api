@@ -9,8 +9,8 @@ import {
   Float,
 } from "type-graphql";
 import { User } from "../../users/user/user.types";
+import { Treatment } from "../treatment/treatment.types";
 import { TreatmentSession } from "../treatment-session/treatment-session.types";
-import { Employee } from "../employee/employee.types";
 
 @ObjectType()
 class OrderedTreatmentSession {
@@ -20,8 +20,8 @@ class OrderedTreatmentSession {
   @Field(() => TreatmentSession)
   treatment_session: TreatmentSession;
 
-  @Field(() => Employee)
-  employee: Employee;
+  @Field(() => Treatment)
+  treatment: Treatment;
 
   @Field(() => Int)
   quantity: number;
@@ -52,6 +52,15 @@ export class Order {
 class OrderedTreatmentSessionInput {
   @Field(() => Int)
   treatment_session_id: number;
+
+  @Field()
+  treatment_session_time: string;
+
+  @Field()
+  treatment_id: number;
+
+  @Field()
+  treatment_session_date: Date;
 
   @Field(() => Int)
   employee_id: number;

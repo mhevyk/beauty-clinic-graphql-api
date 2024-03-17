@@ -15,10 +15,18 @@ import {
   Order,
 } from "./order.types";
 
-type OrderItem = {
-  treatment_session_id: number;
-  quantity: number;
-  employee_id: number;
+const orderIncludeQueryOptions = {
+  user: true,
+  ordered_sessions: {
+    include: {
+      treatment: true,
+      treatment_session: {
+        include: {
+          employee: true,
+        },
+      },
+    },
+  },
 };
 
 @Resolver(Order)
@@ -26,41 +34,15 @@ export class OrderResolver {
   @Query(() => [Order])
   public async orders(@Ctx() context: ServerContext) {
     return await context.db.order.findMany({
-      include: {
-        ordered_sessions: {
-          include: {
-            employee: true,
-            treatment_session: {
-              include: {
-                treatment: true,
-              },
-            },
-          },
-        },
-        user: true,
-      },
+      include: orderIncludeQueryOptions,
     });
   }
 
   @Query(() => Order)
   public async order(@Arg("id") id: number, @Ctx() context: ServerContext) {
     return await context.db.order.findUnique({
-      where: {
-        id,
-      },
-      include: {
-        ordered_sessions: {
-          include: {
-            employee: true,
-            treatment_session: {
-              include: {
-                treatment: true,
-              },
-            },
-          },
-        },
-        user: true,
-      },
+      where: { id },
+      include: orderIncludeQueryOptions,
     });
   }
 
@@ -71,23 +53,36 @@ export class OrderResolver {
   ) {
     const { treatment_sessions, user_id, message } = orderDetails;
 
-    const orderItems: OrderItem[] = treatment_sessions.map((item) => ({
-      treatment_session_id: item.treatment_session_id,
-      quantity: item.quantity,
-      employee_id: item.employee_id,
-    }));
-
+    // TODO: add checks if needed
     const order = await context.db.order.create({
       data: {
-        ordered_sessions: {
-          createMany: {
-            data: orderItems,
-          },
-        },
         message,
         user: { connect: { id: user_id } },
       },
     });
+
+    const orderItemPromises = treatment_sessions.map((orderItemInput) => {
+      return context.db.orderItem.create({
+        data: {
+          order: { connect: { id: order.id } },
+          quantity: orderItemInput.quantity,
+          treatment: {
+            connect: {
+              id: orderItemInput.treatment_id,
+            },
+          },
+          treatment_session: {
+            create: {
+              session_date: orderItemInput.treatment_session_date,
+              session_time: orderItemInput.treatment_session_time,
+              employee: { connect: { id: orderItemInput.employee_id } },
+            },
+          },
+        },
+      });
+    });
+
+    await Promise.all(orderItemPromises);
 
     return order;
   }
@@ -102,12 +97,9 @@ export class OrderResolver {
   }
 
   @FieldResolver()
-  public async total_price(@Root() post: Order) {
-    return post.ordered_sessions.reduce(
-      (sum, { treatment_session, quantity }) => {
-        return sum + treatment_session.treatment.price_per_unit * quantity;
-      },
-      0
-    );
+  public async total_price(@Root() order: Order) {
+    return order.ordered_sessions.reduce((sum, { treatment, quantity }) => {
+      return sum + treatment.price_per_unit * quantity;
+    }, 0);
   }
 }
