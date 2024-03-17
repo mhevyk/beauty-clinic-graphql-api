@@ -7,5 +7,5 @@ export type UserPayload = {
 
 export type ServerContext = {
   db: PrismaClient;
-  user: UserPayload;
+  user: UserPayload | null;
 };

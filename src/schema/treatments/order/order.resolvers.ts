@@ -8,6 +8,7 @@ import {
   Query,
   Resolver,
   Root,
+  UnauthorizedError,
 } from "type-graphql";
 import { ServerContext } from "../../../types/types";
 import {
@@ -54,12 +55,17 @@ export class OrderResolver {
     @Ctx() context: ServerContext
   ) {
     const { treatmentSessions, message } = orderDetails;
+    const userId = context.user?.userId;
+
+    if (!userId) {
+      throw new UnauthorizedError();
+    }
 
     // TODO: add checks if needed
     const order = await context.db.order.create({
       data: {
         message,
-        user: { connect: { id: context.user.userId } },
+        user: { connect: { id: userId } },
       },
     });
 

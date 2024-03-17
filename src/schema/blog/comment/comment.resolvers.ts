@@ -1,4 +1,11 @@
-import { Args, Authorized, Ctx, Mutation, Resolver } from "type-graphql";
+import {
+  Args,
+  Authorized,
+  Ctx,
+  Mutation,
+  Resolver,
+  UnauthorizedError,
+} from "type-graphql";
 import { Comment, CreateCommentArgs } from "./comment.types";
 import { ServerContext } from "../../../types/types";
 
@@ -10,10 +17,16 @@ export class CommentResolver {
     @Args() args: CreateCommentArgs,
     @Ctx() context: ServerContext
   ) {
+    const userId = context.user?.userId;
+
+    if (!userId) {
+      throw new UnauthorizedError();
+    }
+
     return await context.db.comment.create({
       data: {
         content: args.content,
-        userId: context.user.userId,
+        userId: userId,
         postId: args.postId,
       },
     });

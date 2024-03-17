@@ -1,9 +1,10 @@
 import { Request } from "express";
 import jwt from "jsonwebtoken";
+import { UserPayload } from "../types/types";
 
 function getTokenPayload(token: string) {
   try {
-    return jwt.verify(token, process.env.JWT_SECRET!);
+    return jwt.verify(token, process.env.JWT_SECRET!) as UserPayload;
   } catch (error) {
     return null;
   }
