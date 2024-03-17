@@ -20,6 +20,12 @@ enum UserRole {
   ADMIN
 }
 
+enum OrderStatus {
+  ACCEPTED
+  COMPLETED
+  CANCELED
+}
+
 model PostCategory {
   id    Int    @id @default(autoincrement())
   name  String @unique
@@ -32,7 +38,7 @@ model User {
   password           String? // optional, because guest users don`t have passwords
   username           String
   phoneNumber        String?
-  role               UserRole
+  role               UserRole           @default(GUEST)
   posts              Post[]
   comments           Comment[]
   createdAt          DateTime           @default(now())
@@ -116,6 +122,7 @@ model OrderItem {
 
 model Order {
   id              Int         @id @default(autoincrement())
+  status          OrderStatus @default(ACCEPTED)
   userId          Int
   user            User        @relation(fields: [userId], references: [id])
   message         String?
