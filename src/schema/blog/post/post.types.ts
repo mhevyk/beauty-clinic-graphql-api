@@ -2,7 +2,13 @@ import { ArgsType, Field, ID, Int, ObjectType } from "type-graphql";
 import { User } from "../../users/user/user.types";
 import { PostCategory } from "../category/category.types";
 import { Comment } from "../comment/comment.types";
-import { ArrayMinSize, IsArray, IsNotEmpty, IsUrl } from "class-validator";
+import {
+  ArrayMinSize,
+  IsArray,
+  IsNotEmpty,
+  IsOptional,
+  IsUrl,
+} from "class-validator";
 
 @ObjectType()
 export class Post {
@@ -62,10 +68,10 @@ export class CreatePostArgs {
   @Field()
   content: string;
 
-  @IsNotEmpty()
+  @IsOptional()
   @IsUrl()
-  @Field()
-  imageUrl: string;
+  @Field({ nullable: true })
+  imageUrl?: string;
 
   @IsNotEmpty()
   @Field(() => Int)

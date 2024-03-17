@@ -12,6 +12,9 @@ export class Comment {
 
   @Field(() => User)
   user: User;
+
+  @Field()
+  createdAt: Date;
 }
 
 @ArgsType()

@@ -9,6 +9,10 @@ const checkAuth: AuthChecker<ServerContext> = async ({ context }, roles) => {
     return false;
   }
 
+  if (roles.length === 0) {
+    return true;
+  }
+
   return roles.some((role) => role === user.role);
 };
 
