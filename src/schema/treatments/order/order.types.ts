@@ -2,6 +2,7 @@ import { IsNotEmpty, IsOptional, IsPhoneNumber } from "class-validator";
 import { Field, ObjectType, Int, InputType, ID, Float } from "type-graphql";
 import { User } from "../../users/user/user.types";
 import { TreatmentSession } from "../treatment-session/treatment-session.types";
+import { OrderStatus } from "@prisma/client";
 
 @InputType()
 class CreateTreatmentSessionInput {
@@ -64,6 +65,9 @@ class OrderedTreatmentSession {
 export class Order {
   @Field(() => Int)
   id: number;
+
+  @Field(() => String)
+  status: OrderStatus;
 
   @Field(() => User)
   user: User;

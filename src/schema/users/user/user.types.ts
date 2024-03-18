@@ -1,5 +1,5 @@
 import { Field, ID, ObjectType } from "type-graphql";
-import { UserRole } from "../role/role.types";
+import { UserRole } from "@prisma/client";
 
 @ObjectType()
 export class User {
