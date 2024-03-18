@@ -17,6 +17,7 @@ import {
   Order,
 } from "./order.types";
 import { UserService } from "../../users/user/user.service";
+import APIError from "../../../errors/APIError";
 
 const orderIncludeQueryOptions = {
   user: true,
@@ -96,25 +97,47 @@ export class OrderResolver {
       },
     });
 
-    const orderItemPromises = args.treatmentSessions.map((orderItemInput) => {
-      return context.db.orderItem.create({
-        data: {
-          order: { connect: { id: order.id } },
-          quantity: orderItemInput.quantity,
-          treatmentSession: {
-            create: {
-              treatment: {
-                connect: {
-                  id: orderItemInput.treatmentId,
-                },
+    const orderItemPromises = args.treatmentSessions.map(
+      async (orderItemInput) => {
+        const treatment = await context.db.treatment.findUnique({
+          where: { id: orderItemInput.treatmentId },
+          select: { id: true },
+        });
+
+        if (treatment === null) {
+          throw APIError.BadRequest(
+            `Treatment with id ${orderItemInput.treatmentId} not found.`
+          );
+        }
+
+        const employee = await context.db.employee.findUnique({
+          where: { id: orderItemInput.employeeId },
+          select: { id: true },
+        });
+
+        if (employee === null) {
+          throw APIError.BadRequest(
+            `Employee with id ${orderItemInput.employeeId} not found.`
+          );
+        }
+
+        const orderItem = await context.db.orderItem.create({
+          data: {
+            order: { connect: { id: order.id } },
+            quantity: orderItemInput.quantity,
+            treatmentSession: {
+              create: {
+                treatment: { connect: { id: treatment.id } },
+                sessionStartDate: orderItemInput.treatmentSessionDate,
+                employee: { connect: { id: employee.id } },
               },
-              sessionStartDate: orderItemInput.treatmentSessionDate,
-              employee: { connect: { id: orderItemInput.employeeId } },
             },
           },
-        },
-      });
-    });
+        });
+
+        return orderItem;
+      }
+    );
 
     await Promise.all(orderItemPromises);
 

@@ -1,4 +1,9 @@
-import { IsNotEmpty, IsOptional, IsPhoneNumber } from "class-validator";
+import {
+  IsDateString,
+  IsNotEmpty,
+  IsOptional,
+  IsPhoneNumber,
+} from "class-validator";
 import { Field, ObjectType, Int, InputType, ID, Float } from "type-graphql";
 import { User } from "../../users/user/user.types";
 import { TreatmentSession } from "../treatment-session/treatment-session.types";
