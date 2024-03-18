@@ -1,5 +1,6 @@
 import { Field, ID, ObjectType } from "type-graphql";
 import { Employee } from "../employee/employee.types";
+import { Treatment } from "../treatment/treatment.types";
 
 @ObjectType()
 export class TreatmentSession {
@@ -7,10 +8,13 @@ export class TreatmentSession {
   id: number;
 
   @Field(() => Date)
-  sessionDate: Date;
+  sessionStartDate: Date;
+
+  @Field(() => Date)
+  sessionEndDate: Date;
 
   @Field()
-  sessionTime: string;
+  treatment: Treatment;
 
   @Field(() => Employee)
   employee: Employee;

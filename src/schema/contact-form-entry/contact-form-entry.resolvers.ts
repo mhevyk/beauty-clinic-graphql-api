@@ -4,6 +4,7 @@ import {
   ContactFormEntry,
   CreateContactFormEntryInput,
 } from "./contact-form-entry.types";
+import { UserService } from "../users/user/user.service";
 
 @Resolver()
 export class ContactFormEntryResolver {
@@ -14,19 +15,11 @@ export class ContactFormEntryResolver {
     @Arg("input") input: CreateContactFormEntryInput,
     @Ctx() context: ServerContext
   ) {
-    let user = await context.db.user.findFirst({
-      where: { OR: [{ email: input.email }, { username: input.name }] },
-    });
-
-    if (user === null) {
-      user = await context.db.user.create({
-        data: {
-          username: input.name,
-          email: input.email,
-          role: "GUEST",
-        },
-      });
-    }
+    const user = await UserService.findGuestUserOrCreate(
+      input.email,
+      input.name,
+      context
+    );
 
     return await context.db.contactFormEntry.create({
       data: {

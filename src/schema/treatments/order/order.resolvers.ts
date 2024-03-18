@@ -1,6 +1,5 @@
 import {
   Arg,
-  Args,
   Authorized,
   Ctx,
   FieldResolver,
@@ -17,19 +16,24 @@ import {
   CreateOrderByAuthorizedUserInput,
   Order,
 } from "./order.types";
+import { UserService } from "../../users/user/user.service";
 
 const orderIncludeQueryOptions = {
   user: true,
   orderedSessions: {
     include: {
-      treatment: true,
       treatmentSession: {
         include: {
           employee: true,
+          treatment: true,
         },
       },
     },
   },
+};
+
+type CreateOrderArgs = CreateOrderByAuthorizedUserInput & {
+  userId: number;
 };
 
 @Resolver(Order)
@@ -64,28 +68,47 @@ export class OrderResolver {
       throw new UnauthorizedError();
     }
 
-    // TODO: add checks if needed
+    return await this.createOrder({ userId, ...input }, context);
+  }
+
+  @Mutation(() => Order)
+  public async createOrderByGuestUser(
+    @Arg("input") input: CreateOrderByGuestUserInput,
+    @Ctx() context: ServerContext
+  ) {
+    const user = await UserService.findGuestUserOrCreate(
+      input.email,
+      input.name,
+      context
+    );
+
+    return await this.createOrder({ userId: user.id, ...input }, context);
+  }
+
+  private async createOrder(
+    args: CreateOrderArgs,
+    @Ctx() context: ServerContext
+  ) {
     const order = await context.db.order.create({
       data: {
-        message: input.message,
-        user: { connect: { id: userId } },
+        message: args.message,
+        user: { connect: { id: args.userId } },
       },
     });
 
-    const orderItemPromises = input.treatmentSessions.map((orderItemInput) => {
+    const orderItemPromises = args.treatmentSessions.map((orderItemInput) => {
       return context.db.orderItem.create({
         data: {
           order: { connect: { id: order.id } },
           quantity: orderItemInput.quantity,
-          treatment: {
-            connect: {
-              id: orderItemInput.treatmentId,
-            },
-          },
           treatmentSession: {
             create: {
-              sessionDate: orderItemInput.treatmentSessionDate,
-              sessionTime: orderItemInput.treatmentSessionTime,
+              treatment: {
+                connect: {
+                  id: orderItemInput.treatmentId,
+                },
+              },
+              sessionStartDate: orderItemInput.treatmentSessionDate,
               employee: { connect: { id: orderItemInput.employeeId } },
             },
           },
@@ -98,19 +121,14 @@ export class OrderResolver {
     return order;
   }
 
-  @Mutation(() => String)
-  public async createOrderByGuestUser(
-    @Arg("input") input: CreateOrderByGuestUserInput,
-    @Ctx() context: ServerContext
-  ) {
-    // TODO: complete logic of creating order for unathorized user
-    return "not-authorized";
-  }
-
   @FieldResolver()
   public async totalPrice(@Root() order: Order) {
-    return order.orderedSessions.reduce((sum, { treatment, quantity }) => {
-      return sum + treatment.pricePerUnit * quantity;
-    }, 0);
+    return order.orderedSessions.reduce(
+      (sum, { treatmentSession, quantity }) => {
+        const pricePerUnit = treatmentSession.treatment.pricePerUnit;
+        return sum + pricePerUnit * quantity;
+      },
+      0
+    );
   }
 }

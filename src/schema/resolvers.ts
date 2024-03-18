@@ -10,6 +10,7 @@ import { UserRoleResolver } from "./users/role/role.resolvers";
 import { TreatmentResolver } from "./treatments/treatment/treatment.resolvers";
 import { UserResolver } from "./users/user/user.resolvers";
 import { FileUploadResolver } from "./file-upload/file-upload.resolvers";
+import { TreatmentSessionResolver } from "./treatments/treatment-session/treatment-session.resolvers";
 
 export default [
   PostCategoryResolver,
@@ -23,5 +24,6 @@ export default [
   OrderResolver,
   EmployeeResolver,
   TreatmentResolver,
+  TreatmentSessionResolver,
   FileUploadResolver,
 ] as const;

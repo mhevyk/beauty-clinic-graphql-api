@@ -88,22 +88,23 @@ model Employee {
 }
 
 model Treatment {
-  id           Int         @id @default(autoincrement())
-  name         String
-  pricePerUnit Float
-  duration     Int
-  imageUrl     String? // optional image url because we can add it later
-  orderItems   OrderItem[]
+  id                Int                @id @default(autoincrement())
+  name              String
+  pricePerUnit      Float
+  duration          Int
+  imageUrl          String? // optional image url because we can add it later
+  treatmentSessions TreatmentSession[]
 }
 
 model TreatmentSession {
-  id          Int         @id @default(autoincrement())
-  sessionDate DateTime
-  sessionTime String
-  employeeId  Int
-  employee    Employee    @relation(fields: [employeeId], references: [id])
-  orderItems  OrderItem[]
-  createdAt   DateTime    @default(now())
+  id               Int         @id @default(autoincrement())
+  sessionStartDate DateTime
+  employeeId       Int
+  employee         Employee    @relation(fields: [employeeId], references: [id])
+  treatmentId      Int
+  treatment        Treatment   @relation(fields: [treatmentId], references: [id])
+  orderItems       OrderItem[]
+  createdAt        DateTime    @default(now())
 }
 
 model OrderItem {
@@ -115,8 +116,6 @@ model OrderItem {
   order              Order?           @relation(fields: [orderId], references: [id])
   employee           Employee?        @relation(fields: [employeeId], references: [id])
   employeeId         Int?
-  treatment          Treatment?       @relation(fields: [treatmentId], references: [id])
-  treatmentId        Int?
   createdAt          DateTime         @default(now())
 }
 

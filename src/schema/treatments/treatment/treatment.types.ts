@@ -1,4 +1,4 @@
-import { IsDecimal, IsInt, IsNotEmpty, IsUrl } from "class-validator";
+import { IsDecimal, IsInt, IsNotEmpty, IsNumber, IsUrl } from "class-validator";
 import { Field, Float, ID, InputType, Int, ObjectType } from "type-graphql";
 
 @InputType()
@@ -8,7 +8,7 @@ export class CreateTreatmentInput {
   name: string;
 
   @IsNotEmpty()
-  @IsDecimal()
+  @IsNumber()
   @Field(() => Float)
   pricePerUnit: number;
 
