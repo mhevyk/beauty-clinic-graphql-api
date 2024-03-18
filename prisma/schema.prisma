@@ -83,7 +83,6 @@ model Employee {
   id                Int                @id @default(autoincrement())
   name              String
   available         Boolean            @default(true)
-  orderItems        OrderItem[]
   treatmentSessions TreatmentSession[]
 }
 
@@ -114,9 +113,6 @@ model OrderItem {
   treatmentSessionId Int
   orderId            Int?
   order              Order?           @relation(fields: [orderId], references: [id])
-  employee           Employee?        @relation(fields: [employeeId], references: [id])
-  employeeId         Int?
-  createdAt          DateTime         @default(now())
 }
 
 model Order {
