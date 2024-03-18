@@ -1,5 +1,5 @@
-import { Args, Authorized, Ctx, Mutation, Query, Resolver } from "type-graphql";
-import { CreateCategoryArgs, PostCategory } from "./category.types";
+import { Arg, Authorized, Ctx, Mutation, Query, Resolver } from "type-graphql";
+import { CreateCategoryInput, PostCategory } from "./category.types";
 import { ServerContext } from "../../../types/types";
 import { ROLES } from "../../../constants";
 
@@ -13,11 +13,11 @@ export class PostCategoryResolver {
   @Authorized([ROLES.ADMIN])
   @Mutation(() => PostCategory, { description: "Create category for posts" })
   public async createCategory(
-    @Args() args: CreateCategoryArgs,
+    @Arg("input") input: CreateCategoryInput,
     @Ctx() context: ServerContext
   ) {
     return await context.db.postCategory.create({
-      data: { name: args.name },
+      data: { name: input.name },
     });
   }
 }

@@ -1,5 +1,5 @@
 import { Arg, Authorized, Ctx, Mutation, Query, Resolver } from "type-graphql";
-import { Employee } from "./employee.types";
+import { CreateEmployeeInput, Employee } from "./employee.types";
 import { ServerContext } from "../../../types/types";
 import { ROLES } from "../../../constants";
 
@@ -14,9 +14,9 @@ export class EmployeeResolver {
   @Authorized([ROLES.ADMIN])
   @Mutation(() => Employee)
   public async createEmployee(
-    @Arg("name") name: string,
+    @Arg("input") input: CreateEmployeeInput,
     @Ctx() context: ServerContext
   ) {
-    return await context.db.employee.create({ data: { name } });
+    return await context.db.employee.create({ data: { name: input.name } });
   }
 }

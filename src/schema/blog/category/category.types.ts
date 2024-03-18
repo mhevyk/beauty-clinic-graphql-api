@@ -1,19 +1,19 @@
-import { IsNotEmpty, MinLength } from "class-validator";
-import { ArgsType, Field, ID, ObjectType } from "type-graphql";
+import { IsString, Length } from "class-validator";
+import { Field, ID, InputType, ObjectType } from "type-graphql";
 
-@ObjectType()
-export class PostCategory {
-  @Field(() => ID)
-  id: string;
-
+@InputType()
+export class CreateCategoryInput {
+  @IsString()
+  @Length(3, 50)
   @Field()
   name: string;
 }
 
-@ArgsType()
-export class CreateCategoryArgs {
-  @IsNotEmpty()
-  @MinLength(3)
+@ObjectType()
+export class PostCategory {
+  @Field(() => ID)
+  id: number;
+
   @Field()
   name: string;
 }

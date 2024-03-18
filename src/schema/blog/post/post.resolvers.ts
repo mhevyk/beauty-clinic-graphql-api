@@ -1,6 +1,5 @@
 import {
   Arg,
-  Args,
   Authorized,
   Ctx,
   FieldResolver,
@@ -10,7 +9,7 @@ import {
   Resolver,
   Root,
 } from "type-graphql";
-import { CreatePostArgs, Post } from "./post.types";
+import { CreatePostInput, Post } from "./post.types";
 import { ServerContext } from "../../../types/types";
 import APIError from "../../../errors/APIError";
 import { ROLES } from "../../../constants";
@@ -29,7 +28,10 @@ export class PostResolver {
   }
 
   @Query(() => Post)
-  public async post(@Arg("id") id: number, @Ctx() context: ServerContext) {
+  public async post(
+    @Arg("id", () => Int) id: number,
+    @Ctx() context: ServerContext
+  ) {
     const post = await context.db.post.findUnique({ where: { id } });
 
     if (post === null) {
@@ -42,18 +44,18 @@ export class PostResolver {
   @Authorized([ROLES.ADMIN])
   @Mutation(() => Post)
   public async createPost(
-    @Args() args: CreatePostArgs,
+    @Arg("input") input: CreatePostInput,
     @Ctx() context: ServerContext
   ) {
     return await context.db.post.create({
       data: {
-        title: args.title,
-        summary: args.summary,
-        content: args.content,
-        author: { connect: { id: args.authorId } },
-        imageUrl: args.imageUrl,
+        title: input.title,
+        summary: input.summary,
+        content: input.content,
+        author: { connect: { id: input.authorId } },
+        imageUrl: input.imageUrl,
         categories: {
-          connect: args.categoryIds.map((categoryId) => ({ id: categoryId })),
+          connect: input.categoryIds.map((categoryId) => ({ id: categoryId })),
         },
       },
     });

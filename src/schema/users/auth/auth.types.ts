@@ -1,7 +1,6 @@
 import { ArgsType, Field, ObjectType } from "type-graphql";
 import { User } from "../user/user.types";
 import { IsEmail, IsNotEmpty, Length, MinLength } from "class-validator";
-import { ROLES } from "../../../constants";
 
 @ObjectType()
 export class AuthResponse {

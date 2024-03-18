@@ -1,8 +1,8 @@
 import { IsDecimal, IsInt, IsNotEmpty, IsUrl } from "class-validator";
-import { ArgsType, Field, Float, ID, Int, ObjectType } from "type-graphql";
+import { Field, Float, ID, InputType, Int, ObjectType } from "type-graphql";
 
-@ArgsType()
-export class CreateTreatmentArgs {
+@InputType()
+export class CreateTreatmentInput {
   @IsNotEmpty()
   @Field()
   name: string;

@@ -1,31 +1,18 @@
 import { put } from "@vercel/blob";
 import { FileUpload, Upload } from "graphql-upload-ts";
-import {
-  Arg,
-  Mutation,
-  Resolver,
-  ObjectType,
-  Field,
-  Authorized,
-} from "type-graphql";
+import { Arg, Mutation, Resolver, Authorized } from "type-graphql";
 import APIError from "../../errors/APIError";
 import { ROLES } from "../../constants";
-
-@ObjectType()
-class UploadResponse {
-  @Field()
-  url: string;
-}
 
 // TODO: validate: false is not the best solution, fix it if possible, because it is less safer
 @Resolver()
 export class FileUploadResolver {
   @Authorized([ROLES.ADMIN])
-  @Mutation(() => UploadResponse)
+  @Mutation(() => String)
   async uploadImage(
     @Arg("image", () => Upload, { validate: false })
     upload: Promise<FileUpload>
-  ): Promise<UploadResponse> {
+  ) {
     const { filename, mimetype, createReadStream } = await upload;
 
     if (!mimetype.startsWith("image/")) {
@@ -40,6 +27,6 @@ export class FileUploadResolver {
       token: process.env.BLOB_READ_WRITE_TOKEN!,
     });
 
-    return { url };
+    return url;
   }
 }

@@ -1,6 +1,14 @@
-import { Args, Authorized, Ctx, Mutation, Query, Resolver } from "type-graphql";
+import {
+  Arg,
+  Args,
+  Authorized,
+  Ctx,
+  Mutation,
+  Query,
+  Resolver,
+} from "type-graphql";
 import { ServerContext } from "../../../types/types";
-import { CreateTreatmentArgs, Treatment } from "./treatment.types";
+import { CreateTreatmentInput, Treatment } from "./treatment.types";
 import { ROLES } from "../../../constants";
 
 @Resolver(Treatment)
@@ -13,15 +21,15 @@ export class TreatmentResolver {
   @Authorized([ROLES.ADMIN])
   @Mutation(() => Treatment)
   public async createTreatment(
-    @Args() args: CreateTreatmentArgs,
+    @Arg("input") input: CreateTreatmentInput,
     @Ctx() context: ServerContext
   ) {
     return await context.db.treatment.create({
       data: {
-        name: args.name,
-        duration: args.duration,
-        imageUrl: args.imageUrl,
-        pricePerUnit: args.pricePerUnit,
+        name: input.name,
+        duration: input.duration,
+        imageUrl: input.imageUrl,
+        pricePerUnit: input.pricePerUnit,
       },
     });
   }

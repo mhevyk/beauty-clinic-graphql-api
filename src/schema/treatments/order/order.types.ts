@@ -1,16 +1,59 @@
 import { IsNotEmpty, IsOptional, IsPhoneNumber } from "class-validator";
-import {
-  Field,
-  ArgsType,
-  ObjectType,
-  Int,
-  InputType,
-  ID,
-  Float,
-} from "type-graphql";
+import { Field, ObjectType, Int, InputType, ID, Float } from "type-graphql";
 import { User } from "../../users/user/user.types";
 import { Treatment } from "../treatment/treatment.types";
 import { TreatmentSession } from "../treatment-session/treatment-session.types";
+
+@InputType()
+class CreateTreatmentSessionInput {
+  @Field(() => Int)
+  treatmentSessionId: number;
+
+  @Field()
+  treatmentSessionTime: string;
+
+  @Field()
+  treatmentId: number;
+
+  @Field()
+  treatmentSessionDate: Date;
+
+  @Field(() => Int)
+  employeeId: number;
+
+  @Field(() => Int)
+  quantity: number;
+}
+
+@InputType()
+class CommonOrderInput {
+  @IsNotEmpty()
+  @Field(() => [CreateTreatmentSessionInput])
+  treatmentSessions: CreateTreatmentSessionInput[];
+
+  @IsOptional()
+  @Field({ nullable: true })
+  message?: string;
+}
+
+@InputType()
+export class CreateOrderByAuthorizedUserInput extends CommonOrderInput {}
+
+@InputType()
+export class CreateOrderByGuestUserInput extends CommonOrderInput {
+  @IsNotEmpty()
+  @Field()
+  name: string;
+
+  @IsNotEmpty()
+  @Field()
+  email: string;
+
+  @IsNotEmpty()
+  @Field()
+  @IsPhoneNumber()
+  phoneNumber: string;
+}
 
 @ObjectType()
 class OrderedTreatmentSession {
@@ -46,55 +89,4 @@ export class Order {
 
   @Field(() => Float)
   totalPrice: number;
-}
-
-@InputType()
-class OrderedTreatmentSessionInput {
-  @Field(() => Int)
-  treatmentSessionId: number;
-
-  @Field()
-  treatmentSessionTime: string;
-
-  @Field()
-  treatmentId: number;
-
-  @Field()
-  treatmentSessionDate: Date;
-
-  @Field(() => Int)
-  employeeId: number;
-
-  @Field(() => Int)
-  quantity: number;
-}
-
-@InputType()
-class BaseCreateOrderArgs {
-  @IsNotEmpty()
-  @Field(() => [OrderedTreatmentSessionInput])
-  treatmentSessions: OrderedTreatmentSessionInput[];
-
-  @IsOptional()
-  @Field({ nullable: true })
-  message?: string;
-}
-
-@InputType()
-export class AuthorizedCreateOrderArgs extends BaseCreateOrderArgs {}
-
-@ArgsType()
-export class NonAuthorizedCreateOrderArgs extends BaseCreateOrderArgs {
-  @IsNotEmpty()
-  @Field()
-  name: string;
-
-  @IsNotEmpty()
-  @Field()
-  email: string;
-
-  @IsNotEmpty()
-  @Field()
-  @IsPhoneNumber()
-  phoneNumber: string;
 }

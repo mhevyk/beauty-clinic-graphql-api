@@ -1,14 +1,49 @@
-import { ArgsType, Field, ID, Int, ObjectType } from "type-graphql";
+import { Field, ID, InputType, Int, ObjectType } from "type-graphql";
 import { User } from "../../users/user/user.types";
 import { PostCategory } from "../category/category.types";
 import { Comment } from "../comment/comment.types";
 import {
   ArrayMinSize,
   IsArray,
+  IsInt,
   IsNotEmpty,
   IsOptional,
+  IsString,
   IsUrl,
+  Length,
 } from "class-validator";
+
+@InputType()
+export class CreatePostInput {
+  @IsString()
+  @Length(3, 100)
+  @Field()
+  title: string;
+
+  @IsNotEmpty()
+  @Field()
+  summary: string;
+
+  @IsNotEmpty()
+  @Field()
+  content: string;
+
+  @IsOptional()
+  @IsUrl()
+  @Field({ nullable: true })
+  imageUrl?: string;
+
+  @IsNotEmpty()
+  @IsInt()
+  @Field(() => Int)
+  authorId: number;
+
+  @IsNotEmpty()
+  @IsArray()
+  @ArrayMinSize(1)
+  @Field(() => [Int])
+  categoryIds: number[];
+}
 
 @ObjectType()
 export class Post {
@@ -52,34 +87,4 @@ export class Post {
 
   @Field(() => [PostCategory])
   categories: PostCategory[];
-}
-
-@ArgsType()
-export class CreatePostArgs {
-  @IsNotEmpty()
-  @Field()
-  title: string;
-
-  @IsNotEmpty()
-  @Field()
-  summary: string;
-
-  @IsNotEmpty()
-  @Field()
-  content: string;
-
-  @IsOptional()
-  @IsUrl()
-  @Field({ nullable: true })
-  imageUrl?: string;
-
-  @IsNotEmpty()
-  @Field(() => Int)
-  authorId: number;
-
-  @IsNotEmpty()
-  @IsArray()
-  @ArrayMinSize(1)
-  @Field(() => [Int])
-  categoryIds: number[];
 }

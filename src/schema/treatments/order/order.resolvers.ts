@@ -4,6 +4,7 @@ import {
   Authorized,
   Ctx,
   FieldResolver,
+  Int,
   Mutation,
   Query,
   Resolver,
@@ -12,8 +13,8 @@ import {
 } from "type-graphql";
 import { ServerContext } from "../../../types/types";
 import {
-  AuthorizedCreateOrderArgs,
-  NonAuthorizedCreateOrderArgs,
+  CreateOrderByGuestUserInput,
+  CreateOrderByAuthorizedUserInput,
   Order,
 } from "./order.types";
 
@@ -41,7 +42,10 @@ export class OrderResolver {
   }
 
   @Query(() => Order)
-  public async order(@Arg("id") id: number, @Ctx() context: ServerContext) {
+  public async order(
+    @Arg("id", () => Int) id: number,
+    @Ctx() context: ServerContext
+  ) {
     return await context.db.order.findUnique({
       where: { id },
       include: orderIncludeQueryOptions,
@@ -50,11 +54,10 @@ export class OrderResolver {
 
   @Authorized()
   @Mutation(() => Order)
-  public async createAuthorizedOrder(
-    @Arg("orderDetails") orderDetails: AuthorizedCreateOrderArgs,
+  public async createOrderByAuthorizedUser(
+    @Arg("input") input: CreateOrderByAuthorizedUserInput,
     @Ctx() context: ServerContext
   ) {
-    const { treatmentSessions, message } = orderDetails;
     const userId = context.user?.userId;
 
     if (!userId) {
@@ -64,12 +67,12 @@ export class OrderResolver {
     // TODO: add checks if needed
     const order = await context.db.order.create({
       data: {
-        message,
+        message: input.message,
         user: { connect: { id: userId } },
       },
     });
 
-    const orderItemPromises = treatmentSessions.map((orderItemInput) => {
+    const orderItemPromises = input.treatmentSessions.map((orderItemInput) => {
       return context.db.orderItem.create({
         data: {
           order: { connect: { id: order.id } },
@@ -96,8 +99,8 @@ export class OrderResolver {
   }
 
   @Mutation(() => String)
-  public async createOrder(
-    @Args() args: NonAuthorizedCreateOrderArgs,
+  public async createOrderByGuestUser(
+    @Arg("input") input: CreateOrderByGuestUserInput,
     @Ctx() context: ServerContext
   ) {
     // TODO: complete logic of creating order for unathorized user

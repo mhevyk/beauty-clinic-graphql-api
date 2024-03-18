@@ -1,12 +1,12 @@
 import {
-  Args,
+  Arg,
   Authorized,
   Ctx,
   Mutation,
   Resolver,
   UnauthorizedError,
 } from "type-graphql";
-import { Comment, CreateCommentArgs } from "./comment.types";
+import { Comment, CreateCommentInput } from "./comment.types";
 import { ServerContext } from "../../../types/types";
 
 @Resolver(Comment)
@@ -14,7 +14,7 @@ export class CommentResolver {
   @Authorized()
   @Mutation(() => Comment)
   public async createComment(
-    @Args() args: CreateCommentArgs,
+    @Arg("input") input: CreateCommentInput,
     @Ctx() context: ServerContext
   ) {
     const userId = context.user?.userId;
@@ -25,9 +25,9 @@ export class CommentResolver {
 
     return await context.db.comment.create({
       data: {
-        content: args.content,
+        content: input.content,
         userId: userId,
-        postId: args.postId,
+        postId: input.postId,
       },
     });
   }
