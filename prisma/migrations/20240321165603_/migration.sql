@@ -1,6 +1,9 @@
 -- CreateEnum
 CREATE TYPE "UserRole" AS ENUM ('GUEST', 'USER', 'ADMIN');
 
+-- CreateEnum
+CREATE TYPE "OrderStatus" AS ENUM ('ACCEPTED', 'COMPLETED', 'CANCELED');
+
 -- CreateTable
 CREATE TABLE "PostCategory" (
     "id" SERIAL NOT NULL,
@@ -16,7 +19,7 @@ CREATE TABLE "User" (
     "password" TEXT,
     "username" TEXT NOT NULL,
     "phoneNumber" TEXT,
-    "role" "UserRole" NOT NULL,
+    "role" "UserRole" NOT NULL DEFAULT 'GUEST',
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "User_pkey" PRIMARY KEY ("id")
@@ -25,8 +28,7 @@ CREATE TABLE "User" (
 -- CreateTable
 CREATE TABLE "ContactFormEntry" (
     "id" SERIAL NOT NULL,
-    "username" TEXT NOT NULL,
-    "email" TEXT NOT NULL,
+    "userId" INTEGER NOT NULL,
     "message" TEXT NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
@@ -82,9 +84,11 @@ CREATE TABLE "Treatment" (
 -- CreateTable
 CREATE TABLE "TreatmentSession" (
     "id" SERIAL NOT NULL,
-    "sessionDate" TIMESTAMP(3) NOT NULL,
-    "sessionTime" TEXT NOT NULL,
+    "sessionStartDatetime" TIMESTAMP(3) NOT NULL,
+    "sessionEndDatetime" TIMESTAMP(3) NOT NULL,
     "employeeId" INTEGER NOT NULL,
+    "treatmentId" INTEGER NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "TreatmentSession_pkey" PRIMARY KEY ("id")
 );
@@ -95,8 +99,6 @@ CREATE TABLE "OrderItem" (
     "quantity" INTEGER NOT NULL,
     "treatmentSessionId" INTEGER NOT NULL,
     "orderId" INTEGER,
-    "employeeId" INTEGER,
-    "treatmentId" INTEGER,
 
     CONSTRAINT "OrderItem_pkey" PRIMARY KEY ("id")
 );
@@ -104,6 +106,7 @@ CREATE TABLE "OrderItem" (
 -- CreateTable
 CREATE TABLE "Order" (
     "id" SERIAL NOT NULL,
+    "status" "OrderStatus" NOT NULL DEFAULT 'ACCEPTED',
     "userId" INTEGER NOT NULL,
     "message" TEXT,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -121,13 +124,16 @@ CREATE TABLE "_PostToPostCategory" (
 CREATE UNIQUE INDEX "PostCategory_name_key" ON "PostCategory"("name");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "User_email_key" ON "User"("email");
+CREATE UNIQUE INDEX "User_email_username_key" ON "User"("email", "username");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "_PostToPostCategory_AB_unique" ON "_PostToPostCategory"("A", "B");
 
 -- CreateIndex
 CREATE INDEX "_PostToPostCategory_B_index" ON "_PostToPostCategory"("B");
+
+-- AddForeignKey
+ALTER TABLE "ContactFormEntry" ADD CONSTRAINT "ContactFormEntry_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "Comment" ADD CONSTRAINT "Comment_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
@@ -142,16 +148,13 @@ ALTER TABLE "Post" ADD CONSTRAINT "Post_authorId_fkey" FOREIGN KEY ("authorId") 
 ALTER TABLE "TreatmentSession" ADD CONSTRAINT "TreatmentSession_employeeId_fkey" FOREIGN KEY ("employeeId") REFERENCES "Employee"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE "TreatmentSession" ADD CONSTRAINT "TreatmentSession_treatmentId_fkey" FOREIGN KEY ("treatmentId") REFERENCES "Treatment"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE "OrderItem" ADD CONSTRAINT "OrderItem_treatmentSessionId_fkey" FOREIGN KEY ("treatmentSessionId") REFERENCES "TreatmentSession"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "OrderItem" ADD CONSTRAINT "OrderItem_orderId_fkey" FOREIGN KEY ("orderId") REFERENCES "Order"("id") ON DELETE SET NULL ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "OrderItem" ADD CONSTRAINT "OrderItem_employeeId_fkey" FOREIGN KEY ("employeeId") REFERENCES "Employee"("id") ON DELETE SET NULL ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "OrderItem" ADD CONSTRAINT "OrderItem_treatmentId_fkey" FOREIGN KEY ("treatmentId") REFERENCES "Treatment"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "Order" ADD CONSTRAINT "Order_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;

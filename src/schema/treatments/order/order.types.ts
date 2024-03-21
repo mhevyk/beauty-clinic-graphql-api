@@ -1,4 +1,5 @@
 import {
+  IsDate,
   IsDateString,
   IsNotEmpty,
   IsOptional,
@@ -10,12 +11,13 @@ import { TreatmentSession } from "../treatment-session/treatment-session.types";
 import { OrderStatus } from "@prisma/client";
 
 @InputType()
-class CreateTreatmentSessionInput {
+export class CreateTreatmentSessionInput {
   @Field()
   treatmentId: number;
 
   @Field()
-  treatmentSessionDate: Date;
+  @IsDate()
+  treatmentSessionDatetime: Date;
 
   @Field(() => Int)
   employeeId: number;

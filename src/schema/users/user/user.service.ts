@@ -6,8 +6,13 @@ export class UserService {
     username: string,
     context: ServerContext
   ) {
-    const existingUser = await context.db.user.findFirst({
-      where: { AND: [{ email }, { username }] },
+    const existingUser = await context.db.user.findUnique({
+      where: {
+        email_username: {
+          email,
+          username,
+        },
+      },
     });
 
     if (existingUser === null) {

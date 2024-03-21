@@ -34,7 +34,7 @@ model PostCategory {
 
 model User {
   id                 Int                @id @default(autoincrement())
-  email              String             @unique
+  email              String
   password           String? // optional, because guest users don`t have passwords
   username           String
   phoneNumber        String?
@@ -44,6 +44,8 @@ model User {
   createdAt          DateTime           @default(now())
   orders             Order[]
   contactFormEntries ContactFormEntry[]
+
+  @@unique([email, username])
 }
 
 model ContactFormEntry {
@@ -96,14 +98,15 @@ model Treatment {
 }
 
 model TreatmentSession {
-  id               Int         @id @default(autoincrement())
-  sessionStartDate DateTime
-  employeeId       Int
-  employee         Employee    @relation(fields: [employeeId], references: [id])
-  treatmentId      Int
-  treatment        Treatment   @relation(fields: [treatmentId], references: [id])
-  orderItems       OrderItem[]
-  createdAt        DateTime    @default(now())
+  id                   Int         @id @default(autoincrement())
+  sessionStartDatetime DateTime
+  sessionEndDatetime   DateTime
+  employeeId           Int
+  employee             Employee    @relation(fields: [employeeId], references: [id])
+  treatmentId          Int
+  treatment            Treatment   @relation(fields: [treatmentId], references: [id])
+  orderItems           OrderItem[]
+  createdAt            DateTime    @default(now())
 }
 
 model OrderItem {
