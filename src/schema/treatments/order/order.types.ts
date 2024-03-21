@@ -10,6 +10,12 @@ import { User } from "../../users/user/user.types";
 import { TreatmentSession } from "../treatment-session/treatment-session.types";
 import { OrderStatus } from "@prisma/client";
 
+@ObjectType()
+export class CreateOrderResponse {
+  @Field()
+  id: number;
+}
+
 @InputType()
 export class CreateTreatmentSessionInput {
   @Field()

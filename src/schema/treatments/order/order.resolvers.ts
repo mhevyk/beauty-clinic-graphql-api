@@ -16,6 +16,7 @@ import {
   CreateOrderByAuthorizedUserInput,
   Order,
   CreateTreatmentSessionInput,
+  CreateOrderResponse,
 } from "./order.types";
 import { UserService } from "../../users/user/user.service";
 import APIError from "../../../errors/APIError";
@@ -85,7 +86,7 @@ export class OrderResolver {
   }
 
   @Authorized()
-  @Mutation(() => Order)
+  @Mutation(() => CreateOrderResponse)
   public async createOrderByAuthorizedUser(
     @Arg("input") input: CreateOrderByAuthorizedUserInput,
     @Ctx() context: ServerContext
@@ -99,7 +100,7 @@ export class OrderResolver {
     return await this.createOrder({ userId, ...input }, context);
   }
 
-  @Mutation(() => Order)
+  @Mutation(() => CreateOrderResponse)
   public async createOrderByGuestUser(
     @Arg("input") input: CreateOrderByGuestUserInput,
     @Ctx() context: ServerContext
@@ -145,10 +146,6 @@ export class OrderResolver {
         ],
       },
     });
-
-    console.log("TEST");
-    console.log(formattedSessionDatetime);
-    console.log(treatmentSession);
 
     if (treatmentSession !== null) {
       throw APIError.BadRequest(
@@ -240,6 +237,8 @@ export class OrderResolver {
       );
 
       await Promise.all(orderItemPromises);
+
+      return { id: order.id };
     });
   }
 
