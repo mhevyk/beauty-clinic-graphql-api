@@ -114,16 +114,15 @@ export class OrderResolver {
     return await this.createOrder({ userId: user.id, ...input }, context);
   }
 
-  private async validateOrderItemInput(
-    args: CreateTreatmentSessionInput,
+  private async validateTreatmentSessionDatetime(
+    datetime: Date,
     db: TransactionDB
   ) {
-    const sessionDatetime = args.treatmentSessionDatetime;
-    if (sessionDatetime.toString() === "Invalid Date") {
+    if (datetime.toString() === "Invalid Date") {
       throw APIError.BadRequest("Invalid date passed");
     }
 
-    const formattedSessionDatetime = set(sessionDatetime, {
+    const formattedSessionDatetime = set(datetime, {
       seconds: 0,
       milliseconds: 0,
     });
@@ -150,38 +149,56 @@ export class OrderResolver {
     if (treatmentSession !== null) {
       throw APIError.BadRequest(
         `Treatment session is already booked at ${format(
-          sessionDatetime,
+          datetime,
           "dd.MM.yyyy HH.mm"
         )}`
       );
     }
 
+    return formattedSessionDatetime;
+  }
+
+  private async validateTreatment(treatmentId: number, db: TransactionDB) {
     const treatment = await db.treatment.findUnique({
-      where: { id: args.treatmentId },
+      where: { id: treatmentId },
       select: { id: true, duration: true },
     });
 
     if (treatment === null) {
-      throw APIError.BadRequest(
-        `Treatment with id ${args.treatmentId} not found.`
-      );
+      throw APIError.BadRequest(`Treatment with id ${treatmentId} not found.`);
     }
 
+    return treatment;
+  }
+
+  private async validateEmployee(employeeId: number, db: TransactionDB) {
     const employee = await db.employee.findUnique({
-      where: { id: args.employeeId },
+      where: { id: employeeId },
       select: { id: true },
     });
 
     if (employee === null) {
-      throw APIError.BadRequest(
-        `Employee with id ${args.employeeId} not found.`
-      );
+      throw APIError.BadRequest(`Employee with id ${employeeId} not found.`);
     }
+
+    return employee;
+  }
+
+  private async validateOrderItemInput(
+    args: CreateTreatmentSessionInput,
+    db: TransactionDB
+  ) {
+    const sessionDatetime = await this.validateTreatmentSessionDatetime(
+      args.treatmentSessionDatetime,
+      db
+    );
+    const treatment = await this.validateTreatment(args.treatmentId, db);
+    const employee = await this.validateEmployee(args.employeeId, db);
 
     return {
       employeeId: employee.id,
       treatment,
-      sessionDatetime: formattedSessionDatetime,
+      sessionDatetime,
     };
   }
 
