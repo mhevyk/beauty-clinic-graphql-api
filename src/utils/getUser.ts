@@ -1,5 +1,5 @@
 import { Request } from "express";
-import { TokenService } from "@/services/users/token.service";
+import { TokenService } from "../services/users/token.service";
 
 export function getUser(req: Request) {
   const authhorizationHeader = req.headers.authorization;

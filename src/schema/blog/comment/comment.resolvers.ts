@@ -7,9 +7,9 @@ import {
   UnauthorizedError,
 } from "type-graphql";
 import { Comment, CreateCommentInput } from "./comment.types";
-import { ServerContext } from "@/types/types";
+import { ServerContext } from "../../../types/types";
 import { Inject, Service } from "typedi";
-import { CommentService } from "@/services/blog/comment.service";
+import { CommentService } from "../../../services/blog/comment.service";
 
 @Service()
 @Resolver(Comment)

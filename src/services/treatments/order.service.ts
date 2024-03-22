@@ -1,6 +1,6 @@
 import { Inject, Service } from "typedi";
 import { DBService } from "../db.service";
-import APIError from "@/errors/APIError";
+import APIError from "../../errors/APIError";
 import {
   addMinutes,
   format,
@@ -13,8 +13,8 @@ import {
   CreateOrderByAuthorizedUserInput,
   CreateTreatmentSessionInput,
   Order,
-} from "@/schema/treatments/order/order.types";
-import { TransactionDB } from "@/types/types";
+} from "../../schema/treatments/order/order.types";
+import { TransactionDB } from "../../types/types";
 import { TreatmentService } from "./treatment.service";
 import { TreatmentSessionService } from "./treatment-session.service";
 import { EmployeeService } from "./employee.service";

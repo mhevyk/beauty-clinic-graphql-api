@@ -1,5 +1,5 @@
 import { GraphQLError } from "graphql";
-import APIError from "@/errors/APIError";
+import APIError from "../errors/APIError";
 import { ArgumentValidationError } from "type-graphql";
 import { ValidationError } from "class-validator";
 

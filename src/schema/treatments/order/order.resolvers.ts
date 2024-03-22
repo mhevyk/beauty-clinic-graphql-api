@@ -10,7 +10,7 @@ import {
   Root,
   UnauthorizedError,
 } from "type-graphql";
-import { ServerContext } from "@/types/types";
+import { ServerContext } from "../../../types/types";
 import {
   CreateOrderByGuestUserInput,
   CreateOrderByAuthorizedUserInput,
@@ -18,8 +18,8 @@ import {
   CreateOrderResponse,
 } from "./order.types";
 import { Inject, Service } from "typedi";
-import { OrderService } from "@/services/treatments/order.service";
-import { UserService } from "@/services/users/user.service";
+import { OrderService } from "../../../services/treatments/order.service";
+import { UserService } from "../../../services/users/user.service";
 
 @Service()
 @Resolver(Order)

@@ -1,6 +1,6 @@
 import { Service } from "typedi";
 import { DBService } from "../db.service";
-import APIError from "@/errors/APIError";
+import APIError from "../../errors/APIError";
 
 type CreateTreatmentArgs = {
   name: string;

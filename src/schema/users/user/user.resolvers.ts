@@ -1,7 +1,7 @@
 import { Query, Resolver } from "type-graphql";
 import { User } from "./user.types";
 import { Inject, Service } from "typedi";
-import { UserService } from "@/services/users/user.service";
+import { UserService } from "../../../services/users/user.service";
 
 @Service()
 @Resolver(User)

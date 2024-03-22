@@ -1,4 +1,4 @@
-import { IsDecimal, IsInt, IsNotEmpty, IsNumber, IsUrl } from "class-validator";
+import { IsInt, IsNotEmpty, IsNumber, IsUrl } from "class-validator";
 import { Field, Float, ID, InputType, Int, ObjectType } from "type-graphql";
 
 @InputType()

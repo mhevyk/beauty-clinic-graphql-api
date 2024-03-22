@@ -4,7 +4,6 @@ import {
   IsNotEmpty,
   IsString,
   Length,
-  MaxLength,
   MinLength,
 } from "class-validator";
 import { User } from "../user/user.types";
