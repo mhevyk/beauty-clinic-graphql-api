@@ -1,9 +1,9 @@
 import { Args, Ctx, Mutation, Query, Resolver } from "type-graphql";
-import { ServerContext } from "../../../types/types";
+import { ServerContext } from "@/types/types";
 import { AuthResponse, SignInArgs, SignUpArgs } from "./auth.types";
 import { User } from "../user/user.types";
 import { Inject, Service } from "typedi";
-import { AuthService } from "../../../services/auth.service";
+import { AuthService } from "@/services/auth.service";
 
 @Service()
 @Resolver()

@@ -1,7 +1,7 @@
 import { Service } from "typedi";
 import { DBService } from "./db.service";
-import APIError from "../errors/APIError";
-import { CreateEmployeeInput } from "../schema/treatments/employee/employee.types";
+import APIError from "@/errors/APIError";
+import { CreateEmployeeInput } from "@/schema/treatments/employee/employee.types";
 
 @Service()
 export class EmployeeService extends DBService {

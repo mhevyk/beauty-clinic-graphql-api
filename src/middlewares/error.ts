@@ -1,5 +1,5 @@
 import { ArgumentValidationError, MiddlewareFn } from "type-graphql";
-import APIError from "../errors/APIError";
+import APIError from "@/errors/APIError";
 
 const ErrorMiddleware: MiddlewareFn = async (_, next) => {
   try {

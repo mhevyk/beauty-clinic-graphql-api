@@ -1,6 +1,6 @@
 import { Service } from "typedi";
 import { User } from "@prisma/client";
-import { UserPayload } from "../types/types";
+import { UserPayload } from "@/types/types";
 import jwt from "jsonwebtoken";
 
 @Service()

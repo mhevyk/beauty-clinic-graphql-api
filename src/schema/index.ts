@@ -1,7 +1,7 @@
 import { buildSchemaSync } from "type-graphql";
 import resolvers from "./resolvers";
-import checkAuth from "../utils/checkAuth";
-import ErrorMiddleware from "../middlewares/error";
+import checkAuth from "@/utils/checkAuth";
+import ErrorMiddleware from "@/middlewares/error";
 import { GraphQLUpload, Upload } from "graphql-upload-ts";
 import { Container } from "typedi";
 

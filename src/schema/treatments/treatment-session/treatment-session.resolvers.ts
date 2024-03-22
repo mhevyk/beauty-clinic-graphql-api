@@ -5,7 +5,7 @@ import {
   TreatmentSession,
 } from "./treatment-session.types";
 import { Inject, Service } from "typedi";
-import { TreatmentSessionService } from "../../../services/treatment-session.service";
+import { TreatmentSessionService } from "@/services/treatment-session.service";
 
 @Service()
 @Resolver(TreatmentSession)

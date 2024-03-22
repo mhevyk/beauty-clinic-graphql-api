@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "build": "rimraf ./dist && tsc",
+    "build": "rimraf ./dist && tsc && tsc-alias",
     "vercel-build": "npm run db:deploy",
     "start": "dotenvx run --env-file=.env.production -- npm run build && node dist/index.js",
     "start:dev": "dotenvx run --env-file=.env.development -- nodemon",
@@ -23,15 +23,20 @@
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",
     "@types/jsonwebtoken": "^9.0.6",
+    "@types/module-alias": "^2.0.4",
     "@types/node": "^18.6.1",
     "nodemon": "^2.0.19",
     "prisma": "^5.10.2",
     "rimraf": "^3.0.2",
     "ts-node": "^10.9.1",
+    "tsconfig-paths": "^4.2.0",
     "typescript": "^4.7.4"
   },
   "prisma": {
     "seed": "ts-node prisma/seed.ts"
+  },
+  "_moduleAliases": {
+    "@*": "./src/*"
   },
   "dependencies": {
     "@dotenvx/dotenvx": "^0.25.0",
@@ -46,6 +51,7 @@
     "graphql": "^15.5.0",
     "graphql-upload-ts": "^2.1.2",
     "jsonwebtoken": "^9.0.2",
+    "module-alias": "^2.2.3",
     "recaptcha-node": "^0.2.0",
     "reflect-metadata": "^0.2.1",
     "type-graphql": "^1.1.1",
