@@ -17,7 +17,7 @@ Container.set(DI_CONTAINER_KEYS.DATABASE, prisma);
 
 const serverConfig: ApolloServerExpressConfig = {
   schema,
-  context: ({ req }) => ({ db: prisma, user: getUser(req) }),
+  context: ({ req }) => ({ user: getUser(req) }),
   formatError,
 };
 

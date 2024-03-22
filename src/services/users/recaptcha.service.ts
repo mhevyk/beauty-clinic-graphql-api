@@ -1,7 +1,7 @@
 import { RecaptchaV2 } from "recaptcha-node";
 import { Service } from "typedi";
 
-const recaptchaV2 = new RecaptchaV2(process.env.RECATCHA_KEY!);
+const recaptchaV2 = new RecaptchaV2(process.env.RECAPTCHA_KEY!);
 
 @Service()
 export class RecaptchaService {
