@@ -1,14 +1,5 @@
 import { Request } from "express";
-import jwt from "jsonwebtoken";
-import { UserPayload } from "../types/types";
-
-function getTokenPayload(token: string) {
-  try {
-    return jwt.verify(token, process.env.JWT_SECRET!) as UserPayload;
-  } catch (error) {
-    return null;
-  }
-}
+import { TokenService } from "../services/token.service";
 
 export function getUser(req: Request) {
   const authhorizationHeader = req.headers.authorization;
@@ -17,11 +8,11 @@ export function getUser(req: Request) {
     return null;
   }
 
-  const token = authhorizationHeader.split(" ")[1];
+  const [tokenType, token] = authhorizationHeader.split(" ");
 
-  if (!token) {
+  if (!token || tokenType !== "Bearer") {
     return null;
   }
 
-  return getTokenPayload(token);
+  return TokenService.extractUserData(token);
 }

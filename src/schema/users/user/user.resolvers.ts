@@ -1,11 +1,15 @@
-import { Ctx, Query, Resolver } from "type-graphql";
+import { Query, Resolver } from "type-graphql";
 import { User } from "./user.types";
-import { ServerContext } from "../../../types/types";
+import { Inject, Service } from "typedi";
+import { UserService } from "../../../services/user.service";
 
+@Service()
 @Resolver(User)
 export class UserResolver {
+  constructor(@Inject() private readonly userService: UserService) {}
+
   @Query(() => [User])
-  public async users(@Ctx() context: ServerContext) {
-    return await context.db.user.findMany();
+  public async users() {
+    return await this.userService.getAll();
   }
 }

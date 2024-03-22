@@ -6,9 +6,13 @@ import { schema } from "./schema";
 import { getUser } from "./utils/getUser";
 import { formatError } from "./utils/formatError";
 import { graphqlUploadExpress } from "graphql-upload-ts";
+import Container from "typedi";
+import { DI_CONTAINER_KEYS } from "./constants";
 
 const PORT = process.env.PORT ?? 4000;
 const prisma = new PrismaClient();
+
+Container.set(DI_CONTAINER_KEYS.DATABASE, prisma);
 
 const serverConfig: ApolloServerExpressConfig = {
   schema,

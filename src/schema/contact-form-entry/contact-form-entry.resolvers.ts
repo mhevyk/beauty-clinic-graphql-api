@@ -1,32 +1,24 @@
-import { Arg, Ctx, Mutation, Resolver } from "type-graphql";
-import { ServerContext } from "../../types/types";
+import { Arg, Mutation, Resolver } from "type-graphql";
 import {
   ContactFormEntry,
   CreateContactFormEntryInput,
 } from "./contact-form-entry.types";
-import { UserService } from "../users/user/user.service";
+import { Inject, Service } from "typedi";
+import { ContactFormEntryService } from "../../services/contact-form-entry.service";
 
+@Service()
 @Resolver()
 export class ContactFormEntryResolver {
+  constructor(
+    @Inject() private readonly contactFormEntryService: ContactFormEntryService
+  ) {}
+
   @Mutation(() => ContactFormEntry, {
     description: "Create request to contact from user via contact form",
   })
   public async createContactFormEntry(
-    @Arg("input") input: CreateContactFormEntryInput,
-    @Ctx() context: ServerContext
+    @Arg("input") input: CreateContactFormEntryInput
   ) {
-    const user = await UserService.findGuestUserOrCreate(
-      input.email,
-      input.name,
-      context
-    );
-
-    return await context.db.contactFormEntry.create({
-      data: {
-        user: { connect: { id: user.id } },
-        message: input.message,
-      },
-      include: { user: true },
-    });
+    return this.contactFormEntryService.create(input);
   }
 }

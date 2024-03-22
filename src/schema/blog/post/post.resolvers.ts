@@ -1,7 +1,6 @@
 import {
   Arg,
   Authorized,
-  Ctx,
   FieldResolver,
   Int,
   Mutation,
@@ -10,68 +9,34 @@ import {
   Root,
 } from "type-graphql";
 import { CreatePostInput, Post } from "./post.types";
-import { ServerContext } from "../../../types/types";
-import APIError from "../../../errors/APIError";
 import { ROLES } from "../../../constants";
+import { Inject, Service } from "typedi";
+import { PostService } from "../../../services/post.service";
 
+@Service()
 @Resolver(Post)
 export class PostResolver {
+  constructor(@Inject() private readonly postService: PostService) {}
+
   @Query(() => [Post])
-  public async posts(@Ctx() context: ServerContext) {
-    return await context.db.post.findMany({
-      include: {
-        author: true,
-        comments: true,
-        categories: true,
-      },
-    });
+  public async posts() {
+    return await this.postService.getAll();
   }
 
   @Query(() => Post)
-  public async post(
-    @Arg("id", () => Int) id: number,
-    @Ctx() context: ServerContext
-  ) {
-    const post = await context.db.post.findUnique({ where: { id } });
-
-    if (post === null) {
-      throw APIError.NotFound("Post was not found");
-    }
-
-    return post;
+  public async post(@Arg("id", () => Int) id: number) {
+    return await this.postService.getById(id);
   }
 
   @Authorized([ROLES.ADMIN])
   @Mutation(() => Post)
-  public async createPost(
-    @Arg("input") input: CreatePostInput,
-    @Ctx() context: ServerContext
-  ) {
-    return await context.db.post.create({
-      data: {
-        title: input.title,
-        summary: input.summary,
-        content: input.content,
-        author: { connect: { id: input.authorId } },
-        imageUrl: input.imageUrl,
-        categories: {
-          connect: input.categoryIds.map((categoryId) => ({ id: categoryId })),
-        },
-      },
-    });
+  public async createPost(@Arg("input") input: CreatePostInput) {
+    return await this.postService.create(input);
   }
 
   @FieldResolver(() => Int)
   public estimatedReadTime(@Root() post: Post) {
-    const MARKDOWN_PATTERN = /<\/?[^>]+(>|$)/g;
-    const WORDS_PER_MINUTE_READING_SPEED = 200;
-
-    const cleanedMakdown = post.content.replace(MARKDOWN_PATTERN, "");
-    const wordsCount = cleanedMakdown.split(/\s/g).length;
-    const estimatedReadTime = Math.ceil(
-      wordsCount / WORDS_PER_MINUTE_READING_SPEED
-    );
-    return estimatedReadTime;
+    return this.postService.calculateEstimatedReadTime(post.content);
   }
 
   @FieldResolver(() => Int)

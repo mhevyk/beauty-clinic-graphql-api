@@ -1,22 +1,23 @@
-import { Arg, Authorized, Ctx, Mutation, Query, Resolver } from "type-graphql";
+import { Arg, Authorized, Mutation, Query, Resolver } from "type-graphql";
 import { CreateEmployeeInput, Employee } from "./employee.types";
-import { ServerContext } from "../../../types/types";
 import { ROLES } from "../../../constants";
+import { Inject, Service } from "typedi";
+import { EmployeeService } from "../../../services/employee.service";
 
+@Service()
 @Resolver(Employee)
 export class EmployeeResolver {
+  constructor(@Inject() private readonly employeeService: EmployeeService) {}
+
   @Authorized([ROLES.ADMIN])
   @Query(() => [Employee])
-  public async employees(@Ctx() context: ServerContext) {
-    return context.db.employee.findMany();
+  public async employees() {
+    return await this.employeeService.getAll();
   }
 
   @Authorized([ROLES.ADMIN])
   @Mutation(() => Employee)
-  public async createEmployee(
-    @Arg("input") input: CreateEmployeeInput,
-    @Ctx() context: ServerContext
-  ) {
-    return await context.db.employee.create({ data: { name: input.name } });
+  public async createEmployee(@Arg("input") input: CreateEmployeeInput) {
+    return await this.employeeService.create(input);
   }
 }

@@ -1,0 +1,38 @@
+import { Service } from "typedi";
+import { DBService } from "./db.service";
+import APIError from "../errors/APIError";
+
+type CreateTreatmentArgs = {
+  name: string;
+  duration: number;
+  imageUrl: string;
+  pricePerUnit: number;
+};
+
+@Service()
+export class TreatmentService extends DBService {
+  public async getAll() {
+    return await this.db.treatment.findMany();
+  }
+
+  public async getById(id: number) {
+    const treatment = await this.db.treatment.findUnique({ where: { id } });
+
+    if (treatment === null) {
+      throw APIError.NotFound(`Treatment with id ${id} was not found`);
+    }
+
+    return treatment;
+  }
+
+  public async create(args: CreateTreatmentArgs) {
+    return await this.db.treatment.create({
+      data: {
+        name: args.name,
+        duration: args.duration,
+        imageUrl: args.imageUrl,
+        pricePerUnit: args.pricePerUnit,
+      },
+    });
+  }
+}

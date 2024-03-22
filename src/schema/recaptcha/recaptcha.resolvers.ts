@@ -1,18 +1,15 @@
 import { Args, Mutation, Resolver } from "type-graphql";
 import { VerifyRecaptchaArgs } from "./recaptcha.types";
-import { RecaptchaV2 } from "recaptcha-node";
+import { Inject, Service } from "typedi";
+import { RecaptchaService } from "../../services/recaptcha.service";
 
-const recaptchaV2 = new RecaptchaV2(process.env.RECATCHA_KEY!);
-
+@Service()
 @Resolver()
 export class RecaptchaResolver {
+  constructor(@Inject() private readonly recaptchaService: RecaptchaService) {}
+
   @Mutation(() => Boolean)
   public async verifyRecapcha(@Args() args: VerifyRecaptchaArgs) {
-    try {
-      const { success } = await recaptchaV2.verify(args.recaptchaToken);
-      return success;
-    } catch {
-      return false;
-    }
+    return this.recaptchaService.verify(args.recaptchaToken);
   }
 }

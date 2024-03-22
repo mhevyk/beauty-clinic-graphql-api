@@ -8,9 +8,14 @@ import {
 } from "type-graphql";
 import { Comment, CreateCommentInput } from "./comment.types";
 import { ServerContext } from "../../../types/types";
+import { Inject, Service } from "typedi";
+import { CommentService } from "../../../services/comment.service";
 
+@Service()
 @Resolver(Comment)
 export class CommentResolver {
+  constructor(@Inject() private readonly commentService: CommentService) {}
+
   @Authorized()
   @Mutation(() => Comment)
   public async createComment(
@@ -23,12 +28,6 @@ export class CommentResolver {
       throw new UnauthorizedError();
     }
 
-    return await context.db.comment.create({
-      data: {
-        content: input.content,
-        userId: userId,
-        postId: input.postId,
-      },
-    });
+    return this.commentService.create({ ...input, userId });
   }
 }

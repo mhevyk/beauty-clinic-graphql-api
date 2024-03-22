@@ -48,6 +48,7 @@
     "jsonwebtoken": "^9.0.2",
     "recaptcha-node": "^0.2.0",
     "reflect-metadata": "^0.2.1",
-    "type-graphql": "^1.1.1"
+    "type-graphql": "^1.1.1",
+    "typedi": "^0.10.0"
   }
 }
