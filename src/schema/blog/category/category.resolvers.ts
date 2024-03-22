@@ -2,7 +2,7 @@ import { Arg, Authorized, Mutation, Query, Resolver } from "type-graphql";
 import { CreateCategoryInput, PostCategory } from "./category.types";
 import { ROLES } from "@/constants";
 import { Inject, Service } from "typedi";
-import { CategoryService } from "@/services/category.service";
+import { CategoryService } from "@/services/blog/category.service";
 
 @Service()
 @Resolver(PostCategory)

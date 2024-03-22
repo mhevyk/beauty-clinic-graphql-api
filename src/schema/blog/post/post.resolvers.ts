@@ -11,7 +11,7 @@ import {
 import { CreatePostInput, Post } from "./post.types";
 import { ROLES } from "@/constants";
 import { Inject, Service } from "typedi";
-import { PostService } from "@/services/post.service";
+import { PostService } from "@/services/blog/post.service";
 
 @Service()
 @Resolver(Post)

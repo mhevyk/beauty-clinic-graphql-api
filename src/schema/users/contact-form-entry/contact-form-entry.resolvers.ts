@@ -4,7 +4,7 @@ import {
   CreateContactFormEntryInput,
 } from "./contact-form-entry.types";
 import { Inject, Service } from "typedi";
-import { ContactFormEntryService } from "@/services/contact-form-entry.service";
+import { ContactFormEntryService } from "@/services/users/contact-form-entry.service";
 
 @Service()
 @Resolver()

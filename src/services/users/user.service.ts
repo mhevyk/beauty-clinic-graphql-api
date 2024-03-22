@@ -1,6 +1,6 @@
 import { Service } from "typedi";
 import { UserRole } from ".prisma/client";
-import { DBService } from "./db.service";
+import { DBService } from "../db.service";
 
 type CreateUser = {
   email: string;

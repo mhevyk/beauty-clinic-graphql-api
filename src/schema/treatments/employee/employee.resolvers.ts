@@ -2,7 +2,7 @@ import { Arg, Authorized, Mutation, Query, Resolver } from "type-graphql";
 import { CreateEmployeeInput, Employee } from "./employee.types";
 import { ROLES } from "@/constants";
 import { Inject, Service } from "typedi";
-import { EmployeeService } from "@/services/employee.service";
+import { EmployeeService } from "@/services/treatments/employee.service";
 
 @Service()
 @Resolver(Employee)

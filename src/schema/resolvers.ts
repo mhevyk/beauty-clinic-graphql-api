@@ -1,11 +1,11 @@
 import { AuthResolver } from "./users/auth/auth.resolvers";
 import { PostCategoryResolver } from "./blog/category/category.resolvers";
 import { CommentResolver } from "./blog/comment/comment.resolvers";
-import { ContactFormEntryResolver } from "./contact-form-entry/contact-form-entry.resolvers";
+import { ContactFormEntryResolver } from "./users/contact-form-entry/contact-form-entry.resolvers";
 import { EmployeeResolver } from "./treatments/employee/employee.resolvers";
 import { OrderResolver } from "./treatments/order/order.resolvers";
 import { PostResolver } from "./blog/post/post.resolvers";
-import { RecaptchaResolver } from "./recaptcha/recaptcha.resolvers";
+import { RecaptchaResolver } from "./users/recaptcha/recaptcha.resolvers";
 import { UserRoleResolver } from "./users/role/role.resolvers";
 import { TreatmentResolver } from "./treatments/treatment/treatment.resolvers";
 import { UserResolver } from "./users/user/user.resolvers";

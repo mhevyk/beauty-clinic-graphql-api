@@ -1,5 +1,5 @@
 import { Service } from "typedi";
-import { DBService } from "./db.service";
+import { DBService } from "../db.service";
 
 type CreateCategoryArgs = {
   name: string;

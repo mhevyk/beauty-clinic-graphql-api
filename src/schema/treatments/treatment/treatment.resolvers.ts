@@ -2,7 +2,7 @@ import { Arg, Authorized, Mutation, Query, Resolver } from "type-graphql";
 import { CreateTreatmentInput, Treatment } from "./treatment.types";
 import { ROLES } from "@/constants";
 import { Inject, Service } from "typedi";
-import { TreatmentService } from "@/services/treatment.service";
+import { TreatmentService } from "@/services/treatments/treatment.service";
 
 @Service()
 @Resolver(Treatment)

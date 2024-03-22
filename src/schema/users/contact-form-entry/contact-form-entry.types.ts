@@ -7,7 +7,7 @@ import {
   MaxLength,
   MinLength,
 } from "class-validator";
-import { User } from "../users/user/user.types";
+import { User } from "../user/user.types";
 
 @InputType()
 export class CreateContactFormEntryInput {

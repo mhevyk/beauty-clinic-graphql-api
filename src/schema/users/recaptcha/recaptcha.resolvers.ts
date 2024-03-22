@@ -1,7 +1,7 @@
 import { Args, Mutation, Resolver } from "type-graphql";
 import { VerifyRecaptchaArgs } from "./recaptcha.types";
 import { Inject, Service } from "typedi";
-import { RecaptchaService } from "@/services/recaptcha.service";
+import { RecaptchaService } from "@/services/users/recaptcha.service";
 
 @Service()
 @Resolver()
