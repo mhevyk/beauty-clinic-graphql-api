@@ -26,10 +26,6 @@ export class UserService extends DBService {
     return await this.db.user.findUnique({ where: { id } });
   }
 
-  public async getByEmail(email: string) {
-    return await this.db.user.findFirst({ where: { email } });
-  }
-
   public async getByUsernameAndEmail(args: FindByUsernameAndEmail) {
     return await this.db.user.findUnique({
       where: {

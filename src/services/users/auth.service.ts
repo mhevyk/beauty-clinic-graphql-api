@@ -94,8 +94,8 @@ export class AuthService extends DBService {
     return await this.userService.getById(userId);
   }
 
-  public async forgotPassword(email: string) {
-    const user = await this.userService.getByEmail(email);
+  public async forgotPassword(usernameOrEmail: string) {
+    const user = await this.userService.getByUsernameOrEmail(usernameOrEmail);
 
     if (user === null) {
       throw APIError.NotFound("User was not found");
@@ -107,7 +107,7 @@ export class AuthService extends DBService {
       process.env.CLIENT_URL
     ).href;
 
-    await this.mailService.sendResetPasswordMail(email, resetPasswordLink);
+    await this.mailService.sendResetPasswordMail(user.email, resetPasswordLink);
   }
 
   public async resetPassword(input: ChangePasswordInput) {
