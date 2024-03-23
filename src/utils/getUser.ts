@@ -1,6 +1,8 @@
 import { Request } from "express";
 import { TokenService } from "../services/users/token.service";
 
+const tokenService = new TokenService();
+
 export function getUser(req: Request) {
   const authhorizationHeader = req.headers.authorization;
 
@@ -14,5 +16,5 @@ export function getUser(req: Request) {
     return null;
   }
 
-  return TokenService.extractUserData(token);
+  return tokenService.verifyJWTToken(token);
 }

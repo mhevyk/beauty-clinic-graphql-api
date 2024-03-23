@@ -1,4 +1,4 @@
-import { ArgsType, Field, ObjectType } from "type-graphql";
+import { Field, InputType, ObjectType } from "type-graphql";
 import { User } from "../user/user.types";
 import { IsEmail, IsNotEmpty, Length, MinLength } from "class-validator";
 
@@ -11,8 +11,18 @@ export class AuthResponse {
   user: User;
 }
 
-@ArgsType()
-export class SignUpArgs {
+@InputType()
+class PasswordInput {
+  @IsNotEmpty({ message: "Password cannot be empty" })
+  @Length(5, 255, {
+    message: "Password length must be between 5 and 255 characters",
+  })
+  @Field()
+  password: string;
+}
+
+@InputType()
+export class SignUpInput extends PasswordInput {
   @IsNotEmpty({ message: "Username cannot be empty" })
   @MinLength(3)
   @Field()
@@ -22,26 +32,18 @@ export class SignUpArgs {
   @IsEmail()
   @Field()
   email: string;
-
-  @IsNotEmpty({ message: "Password cannot be empty" })
-  @Length(5, 255, {
-    message: "Password length must be between 5 and 255 characters",
-  })
-  @Field()
-  password: string;
 }
 
-@ArgsType()
-export class SignInArgs {
+@InputType()
+export class SignInInput extends PasswordInput {
   @IsNotEmpty()
   @MinLength(3)
   @Field()
   usernameOrEmail: string;
+}
 
-  @IsNotEmpty({ message: "Password cannot be empty" })
-  @Length(5, 255, {
-    message: "Password length must be between 5 and 255 characters",
-  })
+@InputType()
+export class ChangePasswordInput extends PasswordInput {
   @Field()
-  password: string;
+  token: string;
 }

@@ -26,6 +26,10 @@ export class UserService extends DBService {
     return await this.db.user.findUnique({ where: { id } });
   }
 
+  public async getByEmail(email: string) {
+    return await this.db.user.findFirst({ where: { email } });
+  }
+
   public async getByUsernameAndEmail(args: FindByUsernameAndEmail) {
     return await this.db.user.findUnique({
       where: {
@@ -77,6 +81,13 @@ export class UserService extends DBService {
     return await this.db.user.update({
       where: { id },
       data: payload,
+    });
+  }
+
+  public async updatePassword(userId: number, hashedPassword: string) {
+    await this.db.user.update({
+      where: { id: userId },
+      data: { password: hashedPassword },
     });
   }
 }

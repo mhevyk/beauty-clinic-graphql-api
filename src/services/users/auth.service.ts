@@ -2,9 +2,11 @@ import { Inject, Service } from "typedi";
 import { DBService } from "../db.service";
 import { UserService } from "./user.service";
 import APIError from "../../errors/APIError";
-import bcrypt from "bcryptjs";
 import { User } from ".prisma/client";
 import { TokenService } from "./token.service";
+import { MailService } from "./mail.service";
+import { ChangePasswordInput } from "../../schema/users/auth/auth.types";
+import bcrypt from "bcryptjs";
 
 type SignUpArgs = {
   email: string;
@@ -20,7 +22,8 @@ type SignInArgs = {
 export class AuthService extends DBService {
   constructor(
     @Inject() private readonly userService: UserService,
-    @Inject() private readonly tokenService: TokenService
+    @Inject() private readonly tokenService: TokenService,
+    @Inject() private readonly mailService: MailService
   ) {
     super();
   }
@@ -37,7 +40,7 @@ export class AuthService extends DBService {
       throw APIError.BadRequest("User already exists in database");
     }
 
-    const hashedPassword = await bcrypt.hash(args.password, 10);
+    const hashedPassword = await this.hashPassword(args.password);
 
     const sharedData = {
       password: hashedPassword,
@@ -57,7 +60,7 @@ export class AuthService extends DBService {
     }
 
     return {
-      token: this.tokenService.createToken(user),
+      token: this.tokenService.createJWTToken(user),
       user,
     };
   }
@@ -82,12 +85,50 @@ export class AuthService extends DBService {
     }
 
     return {
-      token: this.tokenService.createToken(user),
+      token: this.tokenService.createJWTToken(user),
       user,
     };
   }
 
   public async getMe(userId: number) {
     return await this.userService.getById(userId);
+  }
+
+  public async forgotPassword(email: string) {
+    const user = await this.userService.getByEmail(email);
+
+    if (user === null) {
+      throw APIError.NotFound("User was not found");
+    }
+
+    const token = this.tokenService.createResetPasswordToken(user);
+    const resetPasswordLink = new URL(
+      `/reset-password/${token}`,
+      process.env.CLIENT_URL
+    ).href;
+
+    await this.mailService.sendResetPasswordMail(email, resetPasswordLink);
+  }
+
+  public async resetPassword(input: ChangePasswordInput) {
+    const userPayload = this.tokenService.verifyResetPasswordToken(input.token);
+
+    if (userPayload === null) {
+      throw APIError.BadRequest("Reset password token is not valid");
+    }
+
+    const user = await this.userService.getById(userPayload.userId);
+
+    if (user === null) {
+      throw APIError.BadRequest("User was not found");
+    }
+
+    const hashedPassword = await this.hashPassword(input.password);
+
+    await this.userService.updatePassword(user.id, hashedPassword);
+  }
+
+  private async hashPassword(password: string) {
+    return await bcrypt.hash(password, 10);
   }
 }

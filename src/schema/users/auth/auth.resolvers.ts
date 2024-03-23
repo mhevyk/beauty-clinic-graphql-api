@@ -1,6 +1,11 @@
-import { Args, Ctx, Mutation, Query, Resolver } from "type-graphql";
+import { Arg, Ctx, Mutation, Query, Resolver } from "type-graphql";
 import { ServerContext } from "../../../types/types";
-import { AuthResponse, SignInArgs, SignUpArgs } from "./auth.types";
+import {
+  AuthResponse,
+  ChangePasswordInput,
+  SignInInput,
+  SignUpInput,
+} from "./auth.types";
 import { User } from "../user/user.types";
 import { Inject, Service } from "typedi";
 import { AuthService } from "../../../services/users/auth.service";
@@ -11,15 +16,15 @@ export class AuthResolver {
   constructor(@Inject() private readonly authService: AuthService) {}
 
   @Mutation(() => AuthResponse, { description: "Register a new user" })
-  public async signUp(@Args() args: SignUpArgs) {
-    return await this.authService.signUp(args);
+  public async signUp(@Arg("input") input: SignUpInput) {
+    return await this.authService.signUp(input);
   }
 
   @Mutation(() => AuthResponse, {
     description: "Authenticate user (login)",
   })
-  public async signIn(@Args() args: SignInArgs) {
-    return this.authService.signIn(args);
+  public async signIn(@Arg("input") input: SignInInput) {
+    return this.authService.signIn(input);
   }
 
   @Query(() => User, {
@@ -34,5 +39,17 @@ export class AuthResolver {
     }
 
     return this.authService.getMe(userId);
+  }
+
+  @Mutation(() => Boolean)
+  public async forgotPassword(@Arg("email") email: string) {
+    await this.authService.forgotPassword(email);
+    return true;
+  }
+
+  @Mutation(() => Boolean)
+  public async resetPassword(@Arg("input") input: ChangePasswordInput) {
+    await this.authService.resetPassword(input);
+    return true;
   }
 }
