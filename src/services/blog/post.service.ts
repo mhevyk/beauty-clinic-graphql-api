@@ -24,13 +24,7 @@ export class PostService extends DBService {
   }
 
   public async getById(id: number) {
-    const post = await this.db.post.findUnique({ where: { id } });
-
-    if (post === null) {
-      throw APIError.NotFound("Post was not found");
-    }
-
-    return post;
+    return await this.db.post.findUnique({ where: { id } });
   }
 
   public async create(args: CreatePostArgs) {

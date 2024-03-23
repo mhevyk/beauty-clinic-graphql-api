@@ -20,6 +20,7 @@ import {
 import { Inject, Service } from "typedi";
 import { OrderService } from "../../../services/treatments/order.service";
 import { UserService } from "../../../services/users/user.service";
+import APIError from "../../../errors/APIError";
 
 @Service()
 @Resolver(Order)
@@ -36,7 +37,13 @@ export class OrderResolver {
 
   @Query(() => Order)
   public async order(@Arg("id", () => Int) id: number) {
-    return await this.orderService.getById(id);
+    const order = await this.orderService.getById(id);
+
+    if (order === null) {
+      throw APIError.NotFound(`Order with id ${id} was not found`);
+    }
+
+    return order;
   }
 
   @Authorized()

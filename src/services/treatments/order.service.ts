@@ -63,7 +63,7 @@ export class OrderService extends DBService {
   }
 
   public async getById(id: number) {
-    const order = await this.db.order.findUnique({
+    return await this.db.order.findUnique({
       where: { id },
       include: {
         user: true,
@@ -79,12 +79,6 @@ export class OrderService extends DBService {
         },
       },
     });
-
-    if (order === null) {
-      throw APIError.NotFound(`Order with id ${id} was not found`);
-    }
-
-    return order;
   }
 
   public async create(args: CreateOrderArgs) {

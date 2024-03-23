@@ -12,6 +12,7 @@ import { CreatePostInput, Post } from "./post.types";
 import { ROLES } from "../../../constants";
 import { Inject, Service } from "typedi";
 import { PostService } from "../../../services/blog/post.service";
+import APIError from "../../../errors/APIError";
 
 @Service()
 @Resolver(Post)
@@ -25,7 +26,13 @@ export class PostResolver {
 
   @Query(() => Post)
   public async post(@Arg("id", () => Int) id: number) {
-    return await this.postService.getById(id);
+    const post = await this.postService.getById(id);
+
+    if (post === null) {
+      throw APIError.NotFound(`Post with id ${id} was not found`);
+    }
+
+    return post;
   }
 
   @Authorized([ROLES.ADMIN])
