@@ -12,6 +12,7 @@ type SignUpArgs = {
   email: string;
   username: string;
   password: string;
+  phoneNumber?: string;
 };
 
 type SignInArgs = {
@@ -55,6 +56,7 @@ export class AuthService extends DBService {
       user = await this.userService.create({
         email: args.email,
         username: args.username,
+        phoneNumber: args.phoneNumber,
         ...sharedData,
       });
     }

@@ -3,20 +3,17 @@ import { User, UserRole } from "@prisma/client";
 import { UserPayload } from "../../types/types";
 import jwt from "jsonwebtoken";
 
-class JwtPayloadDto {
-  public readonly userId: number;
-  public readonly role: UserRole;
-
-  constructor(user: User) {
-    this.userId = user.id;
-    this.role = user.role;
-  }
+function createUserPayload(user: User) {
+  return {
+    userId: user.id,
+    role: user.role,
+  };
 }
 
 @Service()
 export class TokenService {
   public createJWTToken(user: User) {
-    return jwt.sign(new JwtPayloadDto(user), process.env.JWT_SECRET!, {
+    return jwt.sign(createUserPayload(user), process.env.JWT_SECRET!, {
       expiresIn: "1h",
     });
   }
@@ -27,7 +24,7 @@ export class TokenService {
 
   public createResetPasswordToken(user: User) {
     return jwt.sign(
-      new JwtPayloadDto(user),
+      createUserPayload(user),
       process.env.FORGOT_PASSWORD_SECRET!,
       { expiresIn: "15m" }
     );

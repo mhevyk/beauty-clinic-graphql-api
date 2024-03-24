@@ -1,6 +1,13 @@
 import { Field, InputType, ObjectType } from "type-graphql";
 import { User } from "../user/user.types";
-import { IsEmail, IsNotEmpty, Length, MinLength } from "class-validator";
+import {
+  IsEmail,
+  IsNotEmpty,
+  IsOptional,
+  IsPhoneNumber,
+  Length,
+  MinLength,
+} from "class-validator";
 
 @ObjectType()
 export class AuthResponse {
@@ -32,6 +39,11 @@ export class SignUpInput extends PasswordInput {
   @IsEmail()
   @Field()
   email: string;
+
+  @IsPhoneNumber()
+  @IsOptional()
+  @Field({ nullable: true })
+  phoneNumber?: string;
 }
 
 @InputType()

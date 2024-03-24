@@ -5,6 +5,7 @@ import { DBService } from "../db.service";
 type CreateUser = {
   email: string;
   username: string;
+  phoneNumber?: string;
   role: UserRole;
   password?: string;
 };
@@ -65,10 +66,11 @@ export class UserService extends DBService {
   public async create(args: CreateUser) {
     return this.db.user.create({
       data: {
-        email: args.username,
+        email: args.email,
         username: args.username,
         role: args.role,
         password: args.password,
+        phoneNumber: args.phoneNumber,
       },
     });
   }
