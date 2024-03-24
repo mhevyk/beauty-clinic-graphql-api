@@ -9,7 +9,6 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
-  IsUrl,
   Length,
 } from "class-validator";
 
@@ -29,7 +28,6 @@ export class CreatePostInput {
   content: string;
 
   @IsOptional()
-  @IsUrl()
   @Field({ nullable: true })
   imageUrl?: string;
 

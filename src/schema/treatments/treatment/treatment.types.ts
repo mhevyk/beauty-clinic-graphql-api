@@ -1,4 +1,4 @@
-import { IsInt, IsNotEmpty, IsNumber, IsUrl } from "class-validator";
+import { IsInt, IsNotEmpty, IsNumber } from "class-validator";
 import { Field, Float, ID, InputType, Int, ObjectType } from "type-graphql";
 
 @InputType()
@@ -18,7 +18,6 @@ export class CreateTreatmentInput {
   duration: number;
 
   @IsNotEmpty()
-  @IsUrl()
   @Field()
   imageUrl: string;
 }
