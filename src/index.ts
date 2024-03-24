@@ -19,7 +19,7 @@ const serverConfig: ApolloServerExpressConfig = {
   schema,
   context: ({ req }) => ({ user: getUser(req) }),
   formatError,
-  introspection: IS_PRODUCTION,
+  introspection: true,
 };
 
 const start = async () => {
