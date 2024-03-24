@@ -1,5 +1,6 @@
 import "reflect-metadata";
 import express from "express";
+import cors from "cors";
 import {
   ApolloServer,
   ApolloServerExpressConfig,
@@ -33,10 +34,11 @@ const start = async () => {
   await server.start();
 
   const app = express();
+  app.use(cors(corsOptions));
 
   app.use(graphqlUploadExpress());
 
-  server.applyMiddleware({ app, cors: corsOptions });
+  server.applyMiddleware({ app, cors: false });
   app.listen(PORT, () =>
     console.log(
       `🚀 GraphQL server ready at http://localhost:${PORT}${server.graphqlPath}`
