@@ -1,6 +1,10 @@
 import "reflect-metadata";
 import express from "express";
-import { ApolloServer, ApolloServerExpressConfig } from "apollo-server-express";
+import {
+  ApolloServer,
+  ApolloServerExpressConfig,
+  CorsOptions,
+} from "apollo-server-express";
 import { PrismaClient } from "@prisma/client";
 import { schema } from "./schema";
 import { getUser } from "./utils/getUser";
@@ -20,6 +24,10 @@ const serverConfig: ApolloServerExpressConfig = {
   formatError,
 };
 
+const corsOptions: CorsOptions = {
+  origin: process.env.CLIENT_URL,
+};
+
 const start = async () => {
   const server = new ApolloServer(serverConfig);
   await server.start();
@@ -28,7 +36,7 @@ const start = async () => {
 
   app.use(graphqlUploadExpress());
 
-  server.applyMiddleware({ app });
+  server.applyMiddleware({ app, cors: corsOptions });
   app.listen(PORT, () =>
     console.log(
       `🚀 GraphQL server ready at http://localhost:${PORT}${server.graphqlPath}`
