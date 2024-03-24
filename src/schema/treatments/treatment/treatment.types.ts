@@ -1,5 +1,22 @@
-import { IsInt, IsNotEmpty, IsNumber } from "class-validator";
-import { Field, Float, ID, InputType, Int, ObjectType } from "type-graphql";
+import { IsInt, IsNotEmpty, IsNumber, IsOptional, Min } from "class-validator";
+import {
+  ArgsType,
+  Field,
+  Float,
+  ID,
+  InputType,
+  Int,
+  ObjectType,
+} from "type-graphql";
+
+@ArgsType()
+export class GetTreatmentsArgs {
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Field(() => Int, { nullable: true })
+  limit?: number;
+}
 
 @InputType()
 export class CreateTreatmentInput {

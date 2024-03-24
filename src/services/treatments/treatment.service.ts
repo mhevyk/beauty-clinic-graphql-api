@@ -11,8 +11,8 @@ type CreateTreatmentArgs = {
 
 @Service()
 export class TreatmentService extends DBService {
-  public async getAll() {
-    return await this.db.treatment.findMany();
+  public async getAll(limit?: number) {
+    return await this.db.treatment.findMany({ take: limit });
   }
 
   public async getById(id: number) {
