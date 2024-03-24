@@ -30,10 +30,12 @@ export class AuthService extends DBService {
   }
 
   public async signUp(args: SignUpArgs) {
-    const candidate = await this.userService.getByUsernameAndEmail({
-      username: args.username,
-      email: args.email,
-    });
+    const candidate = await this.userService.getByUsernameOrEmailSeparateFields(
+      {
+        username: args.username,
+        email: args.email,
+      }
+    );
 
     const isGuest = candidate && candidate.role === "GUEST";
 
@@ -68,7 +70,7 @@ export class AuthService extends DBService {
   }
 
   public async signIn(args: SignInArgs) {
-    const user = await this.userService.getByUsernameOrEmail(
+    const user = await this.userService.getByUsernameOrEmailSingleField(
       args.usernameOrEmail
     );
 
@@ -97,7 +99,9 @@ export class AuthService extends DBService {
   }
 
   public async forgotPassword(usernameOrEmail: string) {
-    const user = await this.userService.getByUsernameOrEmail(usernameOrEmail);
+    const user = await this.userService.getByUsernameOrEmailSingleField(
+      usernameOrEmail
+    );
 
     if (user === null) {
       throw APIError.NotFound("User was not found");

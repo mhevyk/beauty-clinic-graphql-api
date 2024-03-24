@@ -34,9 +34,9 @@ model PostCategory {
 
 model User {
   id                 Int                @id @default(autoincrement())
-  email              String
+  email              String             @unique
   password           String? // optional, because guest users don`t have passwords
-  username           String
+  username           String             @unique
   phoneNumber        String?
   role               UserRole           @default(GUEST)
   posts              Post[]
@@ -44,8 +44,6 @@ model User {
   createdAt          DateTime           @default(now())
   orders             Order[]
   contactFormEntries ContactFormEntry[]
-
-  @@unique([email, username])
 }
 
 model ContactFormEntry {

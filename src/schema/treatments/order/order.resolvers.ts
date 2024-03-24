@@ -65,10 +65,11 @@ export class OrderResolver {
   public async createOrderByGuestUser(
     @Arg("input") input: CreateOrderByGuestUserInput
   ) {
-    const user = await this.userService.findGuestOrCreate(
-      input.email,
-      input.name
-    );
+    const user = await this.userService.findGuestOrCreate({
+      email: input.email,
+      username: input.name,
+      phoneNumber: input.phoneNumber,
+    });
 
     return await this.orderService.create({ userId: user.id, ...input });
   }

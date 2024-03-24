@@ -15,10 +15,10 @@ export class ContactFormEntryService extends DBService {
   }
 
   public async create(args: CreateContactFormEntryArgs) {
-    const user = await this.userService.findGuestOrCreate(
-      args.email,
-      args.name
-    );
+    const user = await this.userService.findGuestOrCreate({
+      email: args.email,
+      username: args.name,
+    });
 
     return await this.db.contactFormEntry.create({
       data: {

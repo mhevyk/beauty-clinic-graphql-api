@@ -1,8 +1,9 @@
 import { Service } from "typedi";
 import { UserRole } from ".prisma/client";
 import { DBService } from "../db.service";
+import APIError from "../../errors/APIError";
 
-type CreateUser = {
+type CreateUserArgs = {
   email: string;
   username: string;
   phoneNumber?: string;
@@ -15,7 +16,7 @@ type FindByUsernameAndEmail = {
   email: string;
 };
 
-type UpdateByIdPayload = Partial<CreateUser>;
+type UpdateByIdPayload = Partial<CreateUserArgs>;
 
 @Service()
 export class UserService extends DBService {
@@ -27,18 +28,17 @@ export class UserService extends DBService {
     return await this.db.user.findUnique({ where: { id } });
   }
 
-  public async getByUsernameAndEmail(args: FindByUsernameAndEmail) {
-    return await this.db.user.findUnique({
+  public async getByUsernameOrEmailSeparateFields(
+    args: FindByUsernameAndEmail
+  ) {
+    return await this.db.user.findFirst({
       where: {
-        email_username: {
-          email: args.email,
-          username: args.username,
-        },
+        OR: [{ email: args.email }, { username: args.username }],
       },
     });
   }
 
-  public async getByUsernameOrEmail(usernameOrEmail: string) {
+  public async getByUsernameOrEmailSingleField(usernameOrEmail: string) {
     const emailRegex = /^\S+@\S+\.\S+$/;
     const searchCondition = emailRegex.test(usernameOrEmail)
       ? "email"
@@ -49,13 +49,19 @@ export class UserService extends DBService {
     });
   }
 
-  public async findGuestOrCreate(email: string, username: string) {
-    const existingUser = await this.getByUsernameAndEmail({ email, username });
+  public async findGuestOrCreate(
+    args: Omit<CreateUserArgs, "password" | "role">
+  ) {
+    const existingUser = await this.getByUsernameOrEmailSeparateFields({
+      email: args.email,
+      username: args.username,
+    });
 
     if (existingUser === null) {
       return await this.create({
-        username,
-        email,
+        username: args.username,
+        email: args.email,
+        phoneNumber: args.phoneNumber,
         role: "GUEST",
       });
     }
@@ -63,7 +69,7 @@ export class UserService extends DBService {
     return existingUser;
   }
 
-  public async create(args: CreateUser) {
+  public async create(args: CreateUserArgs) {
     return this.db.user.create({
       data: {
         email: args.email,
