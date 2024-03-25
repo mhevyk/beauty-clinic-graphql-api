@@ -9,7 +9,7 @@ export class RecaptchaResolver {
   constructor(@Inject() private readonly recaptchaService: RecaptchaService) {}
 
   @Mutation(() => Boolean)
-  public async verifyRecapcha(@Args() args: VerifyRecaptchaArgs) {
+  public async verifyRecaptcha(@Args() args: VerifyRecaptchaArgs) {
     return this.recaptchaService.verify(args.recaptchaToken);
   }
 }
