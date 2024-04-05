@@ -109,7 +109,7 @@ export class AuthService extends DBService {
 
     const token = this.tokenService.createResetPasswordToken(user);
     const resetPasswordLink = new URL(
-      `/reset-password/${token}`,
+      `/reset-password/?token=${token}`,
       process.env.CLIENT_URL
     ).href;
 
