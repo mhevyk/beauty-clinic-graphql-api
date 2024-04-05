@@ -34,9 +34,9 @@ export class CreateTreatmentInput {
   @Field(() => Int)
   duration: number;
 
-  @IsNotEmpty()
-  @Field()
-  imageUrl: string;
+  @IsOptional()
+  @Field({ nullable: true })
+  imageUrl?: string;
 }
 
 @ObjectType()

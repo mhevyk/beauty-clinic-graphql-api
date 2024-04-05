@@ -5,7 +5,7 @@ import APIError from "../../errors/APIError";
 type CreateTreatmentArgs = {
   name: string;
   duration: number;
-  imageUrl: string;
+  imageUrl?: string;
   pricePerUnit: number;
 };
 
