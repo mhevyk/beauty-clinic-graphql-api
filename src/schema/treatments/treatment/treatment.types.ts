@@ -53,6 +53,6 @@ export class Treatment {
   @Field(() => Int)
   duration: number;
 
-  @Field()
-  imageUrl: string;
+  @Field({ nullable: true })
+  imageUrl?: string;
 }
