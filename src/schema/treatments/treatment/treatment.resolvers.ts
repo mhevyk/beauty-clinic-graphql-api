@@ -18,6 +18,11 @@ export class TreatmentResolver {
     return await this.treatmentService.getAll(args.limit);
   }
 
+  @Query(() => Treatment)
+  public async treatment(@Arg("id") id: number) {
+    return await this.treatmentService.getById(id);
+  }
+
   @Authorized([ROLES.ADMIN])
   @Mutation(() => Treatment)
   public async createTreatment(@Arg("input") input: CreateTreatmentInput) {
