@@ -1,4 +1,4 @@
-import { Arg, Args, Authorized, Mutation, Query, Resolver } from "type-graphql";
+import { Arg, Args, Authorized, Int, Mutation, Query, Resolver } from "type-graphql";
 import {
   CreateTreatmentInput,
   GetTreatmentsArgs,
@@ -19,7 +19,7 @@ export class TreatmentResolver {
   }
 
   @Query(() => Treatment)
-  public async treatment(@Arg("id") id: number) {
+  public async treatment(@Arg("id", () => Int) id: number) {
     return await this.treatmentService.getById(id);
   }
 
