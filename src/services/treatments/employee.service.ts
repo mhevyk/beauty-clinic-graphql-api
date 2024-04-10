@@ -22,4 +22,11 @@ export class EmployeeService extends DBService {
   public async create(args: CreateEmployeeInput) {
     return await this.db.employee.create({ data: { name: args.name } });
   }
+
+  public async updateAvailabilityById(id: number, available: boolean) {
+    await this.db.employee.update({
+      where: { id },
+      data: { available },
+    });
+  }
 }

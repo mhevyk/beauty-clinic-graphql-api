@@ -9,6 +9,7 @@ import { EmployeeService } from "../../../services/treatments/employee.service";
 export class EmployeeResolver {
   constructor(@Inject() private readonly employeeService: EmployeeService) {}
 
+  @Authorized([ROLES.ADMIN])
   @Query(() => [Employee])
   public async employees() {
     return await this.employeeService.getAll();

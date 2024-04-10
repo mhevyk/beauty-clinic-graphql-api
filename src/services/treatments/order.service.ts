@@ -1,33 +1,17 @@
 import { Inject, Service } from "typedi";
 import { DBService } from "../db.service";
-import APIError from "../../errors/APIError";
-import {
-  addMinutes,
-  format,
-  isBefore,
-  isWeekend,
-  set,
-  startOfToday,
-} from "date-fns";
 import {
   CreateOrderByAuthorizedUserInput,
-  CreateTreatmentSessionInput,
+  CreateOrderTreatmentSessionInput,
   Order,
 } from "../../schema/treatments/order/order.types";
-import { TransactionDB } from "../../types/types";
-import { TreatmentService } from "./treatment.service";
 import { TreatmentSessionService } from "./treatment-session.service";
-import { EmployeeService } from "./employee.service";
+import APIError from "../../errors/APIError";
 
 type CreateOrderItemArgs = {
   orderId: number;
   quantity: number;
-  treatment: {
-    id: number;
-    duration: number;
-  };
-  employeeId: number;
-  treatmentSessionDatetime: Date;
+  treatmentSessionId: number;
 };
 
 type CreateOrderArgs = CreateOrderByAuthorizedUserInput & {
@@ -37,9 +21,7 @@ type CreateOrderArgs = CreateOrderByAuthorizedUserInput & {
 @Service()
 export class OrderService extends DBService {
   constructor(
-    @Inject() private readonly treatmentService: TreatmentService,
-    @Inject() private readonly treatmentSessionService: TreatmentSessionService,
-    @Inject() private readonly employeeService: EmployeeService
+    @Inject() private readonly treatmentSessionService: TreatmentSessionService
   ) {
     super();
   }
@@ -82,28 +64,27 @@ export class OrderService extends DBService {
   }
 
   public async create(args: CreateOrderArgs) {
-    return await this.db.$transaction(async (db) => {
-      const order = await db.order.create({
+    return await this.db.$transaction(async (tx) => {
+      const order = await tx.order.create({
         data: {
           message: args.message,
           user: { connect: { id: args.userId } },
         },
       });
 
+      const createOrderItemWithinTransation = this.createOrderItem.bind({
+        db: tx,
+      });
+
       const orderItemPromises = args.treatmentSessions.map(
         async (orderItemInput) => {
-          const validationResult = await this.validateOrderItem(orderItemInput);
+          await this.validateOrderItem(orderItemInput);
 
-          return this.createOrderItem(
-            {
-              orderId: order.id,
-              employeeId: validationResult.employeeId,
-              quantity: orderItemInput.quantity,
-              treatment: validationResult.treatment,
-              treatmentSessionDatetime: validationResult.sessionDatetime,
-            },
-            db
-          );
+          return await createOrderItemWithinTransation({
+            orderId: order.id,
+            treatmentSessionId: orderItemInput.treatmentSessionId,
+            quantity: orderItemInput.quantity,
+          });
         }
       );
 
@@ -113,6 +94,19 @@ export class OrderService extends DBService {
     });
   }
 
+  private async validateOrderItem(orderItem: CreateOrderTreatmentSessionInput) {
+    const isTreatmentSessionAvailable =
+      await this.treatmentSessionService.checkAvailableById(
+        orderItem.treatmentSessionId
+      );
+
+    if (isTreatmentSessionAvailable) {
+      throw APIError.BadRequest(
+        `Treatment session with id "${orderItem.treatmentSessionId}" don't have start and end time so it cannot be ordered!`
+      );
+    }
+  }
+
   public async calculateTotalPrice(orderedSessions: Order["orderedSessions"]) {
     return orderedSessions.reduce((sum, { treatmentSession, quantity }) => {
       const pricePerUnit = treatmentSession.treatment.pricePerUnit;
@@ -120,80 +114,12 @@ export class OrderService extends DBService {
     }, 0);
   }
 
-  private async validateTreatment(employeeId: number) {
-    return await this.treatmentService.getById(employeeId);
-  }
-
-  private async validateSessionDateTime(datetime: Date) {
-    if (datetime.toString() === "Invalid Date") {
-      throw APIError.BadRequest("Invalid date passed");
-    }
-
-    const formattedSessionDatetime = set(datetime, {
-      seconds: 0,
-      milliseconds: 0,
-    });
-
-    if (isBefore(formattedSessionDatetime, startOfToday())) {
-      throw APIError.BadRequest(
-        "Session date is already passed, try to pass future date instead"
-      );
-    }
-
-    if (isWeekend(formattedSessionDatetime)) {
-      throw APIError.BadRequest("Session cannot be created at weekend");
-    }
-
-    const treatmentSession = await this.treatmentSessionService.findByTimeRange(
-      datetime
-    );
-
-    if (treatmentSession !== null) {
-      throw APIError.BadRequest(
-        `Treatment session is already booked at ${format(
-          datetime,
-          "dd.MM.yyyy HH.mm"
-        )}`
-      );
-    }
-
-    return formattedSessionDatetime;
-  }
-
-  private async validateEmployee(employeeId: number) {
-    return await this.employeeService.getById(employeeId);
-  }
-
-  private async validateOrderItem(args: CreateTreatmentSessionInput) {
-    const sessionDatetime = await this.validateSessionDateTime(
-      args.treatmentSessionDatetime
-    );
-    const treatment = await this.validateTreatment(args.treatmentId);
-    const employee = await this.validateEmployee(args.employeeId);
-
-    return {
-      employeeId: employee.id,
-      treatment,
-      sessionDatetime,
-    };
-  }
-
-  private async createOrderItem(args: CreateOrderItemArgs, db: TransactionDB) {
-    return await db.orderItem.create({
+  private async createOrderItem(args: CreateOrderItemArgs) {
+    return await this.db.orderItem.create({
       data: {
         order: { connect: { id: args.orderId } },
         quantity: args.quantity,
-        treatmentSession: {
-          create: {
-            treatment: { connect: { id: args.treatment.id } },
-            sessionStartDatetime: args.treatmentSessionDatetime,
-            sessionEndDatetime: addMinutes(
-              args.treatmentSessionDatetime,
-              args.treatment.duration
-            ),
-            employee: { connect: { id: args.employeeId } },
-          },
-        },
+        treatmentSession: { connect: { id: args.treatmentSessionId } },
       },
     });
   }

@@ -1,6 +1,5 @@
 import {
   IsDate,
-  IsDateString,
   IsNotEmpty,
   IsOptional,
   IsPhoneNumber,
@@ -17,16 +16,9 @@ export class CreateOrderResponse {
 }
 
 @InputType()
-export class CreateTreatmentSessionInput {
-  @Field()
-  treatmentId: number;
-
-  @Field()
-  @IsDate()
-  treatmentSessionDatetime: Date;
-
+export class CreateOrderTreatmentSessionInput {
   @Field(() => Int)
-  employeeId: number;
+  treatmentSessionId: number
 
   @Field(() => Int)
   quantity: number;
@@ -35,8 +27,8 @@ export class CreateTreatmentSessionInput {
 @InputType()
 class CommonOrderInput {
   @IsNotEmpty()
-  @Field(() => [CreateTreatmentSessionInput])
-  treatmentSessions: CreateTreatmentSessionInput[];
+  @Field(() => [CreateOrderTreatmentSessionInput])
+  treatmentSessions: CreateOrderTreatmentSessionInput[];
 
   @IsOptional()
   @Field({ nullable: true })

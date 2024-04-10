@@ -97,8 +97,8 @@ model Treatment {
 
 model TreatmentSession {
   id                   Int         @id @default(autoincrement())
-  sessionStartDatetime DateTime
-  sessionEndDatetime   DateTime
+  sessionStartDatetime DateTime?
+  sessionEndDatetime   DateTime?
   employeeId           Int
   employee             Employee    @relation(fields: [employeeId], references: [id])
   treatmentId          Int
