@@ -20,14 +20,12 @@ type SignInArgs = {
 } & Pick<SignUpArgs, "password">;
 
 @Service()
-export class AuthService extends DBService {
+export class AuthService {
   constructor(
     @Inject() private readonly userService: UserService,
     @Inject() private readonly tokenService: TokenService,
     @Inject() private readonly mailService: MailService
-  ) {
-    super();
-  }
+  ) {}
 
   public async signUp(args: SignUpArgs) {
     const candidate = await this.userService.getByUsernameOrEmailSeparateFields(
@@ -64,7 +62,7 @@ export class AuthService extends DBService {
     }
 
     return {
-      token: this.tokenService.createJWTToken(user),
+      token: this.tokenService.createAccessToken(user),
       user,
     };
   }
@@ -89,7 +87,7 @@ export class AuthService extends DBService {
     }
 
     return {
-      token: this.tokenService.createJWTToken(user),
+      token: this.tokenService.createAccessToken(user),
       user,
     };
   }

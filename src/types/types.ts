@@ -1,5 +1,6 @@
 import { Prisma, PrismaClient } from "@prisma/client";
 import { DefaultArgs } from "@prisma/client/runtime/library";
+import { Response } from "express";
 
 export type UserPayload = {
   userId: number;
@@ -8,6 +9,7 @@ export type UserPayload = {
 
 export type ServerContext = {
   user: UserPayload | null;
+  res: Response;
 };
 
 export type TransactionDB = Omit<

@@ -12,8 +12,13 @@ declare global {
       readonly SMTP_PORT: number;
       readonly SMTP_USER: string;
       readonly SMTP_PASSWORD: string;
-      readonly JWT_SECRET: string;
+      readonly JWT_ACCESS_SECRET: string;
+      readonly JWT_ACCESS_EXPIRES_IN: string;
+      readonly JWT_REFRESH_SECRET: string;
+      readonly JWT_REFRESH_EXPIRES_IN: string;
+      readonly AUTH_COOKIE_KEY: string;
       readonly FORGOT_PASSWORD_SECRET: string;
+      readonly FORGOT_PASSWORD_EXPIRES_IN: string;
       readonly ADMIN_EMAIL: string;
       readonly ADMIN_USERNAME: string;
       readonly ADMIN_PASSWORD: string;

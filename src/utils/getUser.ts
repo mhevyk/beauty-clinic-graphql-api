@@ -16,5 +16,5 @@ export function getUser(req: Request) {
     return null;
   }
 
-  return tokenService.verifyJWTToken(token);
+  return tokenService.verifyAccessToken(token);
 }

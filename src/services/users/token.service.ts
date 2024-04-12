@@ -12,21 +12,34 @@ function createUserPayload(user: User) {
 
 @Service()
 export class TokenService {
-  public createJWTToken(user: User) {
-    return jwt.sign(createUserPayload(user), process.env.JWT_SECRET!, {
-      expiresIn: "1h",
+  public createAccessToken(user: User) {
+    return jwt.sign(createUserPayload(user), process.env.JWT_ACCESS_SECRET!, {
+      expiresIn: process.env.JWT_ACCESS_EXPIRES_IN!,
     });
   }
 
-  public verifyJWTToken(token: string) {
-    return this.verifyToken<UserPayload>(token, process.env.JWT_SECRET!);
+  public verifyAccessToken(token: string) {
+    return this.verifyToken<UserPayload>(token, process.env.JWT_ACCESS_SECRET!);
+  }
+
+  public createRefreshToken(user: User) {
+    return jwt.sign(createUserPayload(user), process.env.JWT_REFRESH_SECRET!, {
+      expiresIn: process.env.JWT_REFRESH_EXPIRES_IN!,
+    });
+  }
+
+  public verifyRefreshToken(token: string) {
+    return this.verifyToken<UserPayload>(
+      token,
+      process.env.JWT_REFRESH_SECRET!
+    );
   }
 
   public createResetPasswordToken(user: User) {
     return jwt.sign(
       createUserPayload(user),
       process.env.FORGOT_PASSWORD_SECRET!,
-      { expiresIn: "15m" }
+      { expiresIn: process.env.FORGOT_PASSWORD_EXPIRES_IN! }
     );
   }
 
