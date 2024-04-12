@@ -1,4 +1,4 @@
-import { Arg, Ctx, Mutation, Query, Resolver } from "type-graphql";
+import { Arg, Authorized, Ctx, Int, Mutation, Query, Resolver } from "type-graphql";
 import { ServerContext } from "../../../types/types";
 import {
   AuthResponse,
@@ -11,6 +11,7 @@ import { Inject, Service } from "typedi";
 import { AuthService } from "../../../services/users/auth.service";
 import { TokenService } from "../../../services/users/token.service";
 import sendRefreshToken from "../../../utils/sendRefreshToken";
+import { ROLES } from "../../../constants";
 
 @Service()
 @Resolver()
@@ -40,6 +41,14 @@ export class AuthResolver {
     );
 
     return userData;
+  }
+
+  @Authorized([ROLES.ADMIN])
+  @Mutation(() => Boolean)
+  public async revokeRefreshTokensForUser(
+    @Arg("userId", () => Int) userId: number
+  ) {
+    return await this.authService.revokeRefreshTokensForUser(userId);
   }
 
   @Query(() => User, {

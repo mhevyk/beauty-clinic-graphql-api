@@ -45,6 +45,10 @@ export default function setupExpressServer() {
       return res.status(401).json({ ok: false });
     }
 
+    if (user.tokenVersion !== userPayload.tokenVersion) {
+      return res.status(401).json({ ok: false });
+    }
+
     sendRefreshToken(res, tokenService.createRefreshToken(user));
 
     res

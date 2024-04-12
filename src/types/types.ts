@@ -7,6 +7,10 @@ export type UserPayload = {
   role: string;
 };
 
+export type UserPayloadWithTokenVersion = UserPayload & {
+  tokenVersion: number;
+}
+
 export type ServerContext = {
   user: UserPayload | null;
   res: Response;

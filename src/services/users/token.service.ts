@@ -1,6 +1,6 @@
 import { Service } from "typedi";
-import { User, UserRole } from "@prisma/client";
-import { UserPayload } from "../../types/types";
+import { User } from "@prisma/client";
+import { UserPayload, UserPayloadWithTokenVersion } from "../../types/types";
 import jwt from "jsonwebtoken";
 
 function createUserPayload(user: User) {
@@ -23,13 +23,17 @@ export class TokenService {
   }
 
   public createRefreshToken(user: User) {
-    return jwt.sign(createUserPayload(user), process.env.JWT_REFRESH_SECRET!, {
-      expiresIn: process.env.JWT_REFRESH_EXPIRES_IN!,
-    });
+    return jwt.sign(
+      { ...createUserPayload(user), tokenVersion: user.tokenVersion },
+      process.env.JWT_REFRESH_SECRET!,
+      {
+        expiresIn: process.env.JWT_REFRESH_EXPIRES_IN!,
+      }
+    );
   }
 
   public verifyRefreshToken(token: string) {
-    return this.verifyToken<UserPayload>(
+    return this.verifyToken<UserPayloadWithTokenVersion>(
       token,
       process.env.JWT_REFRESH_SECRET!
     );

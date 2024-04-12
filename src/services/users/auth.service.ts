@@ -92,6 +92,10 @@ export class AuthService {
     };
   }
 
+  public async revokeRefreshTokensForUser(userId: number) {
+    return this.userService.revokeRefreshTokensForUserById(userId);
+  }
+
   public async getMe(userId: number) {
     return await this.userService.getById(userId);
   }

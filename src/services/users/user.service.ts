@@ -28,6 +28,15 @@ export class UserService extends DBService {
     return await this.db.user.findUnique({ where: { id } });
   }
 
+  public async revokeRefreshTokensForUserById(id: number) {
+    await this.db.user.update({
+      where: { id },
+      data: { tokenVersion: { increment: 1 } },
+    });
+
+    return true;
+  }
+
   public async getByUsernameOrEmailSeparateFields(
     args: FindByUsernameAndEmail
   ) {
