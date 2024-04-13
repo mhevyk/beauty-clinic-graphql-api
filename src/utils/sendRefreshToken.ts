@@ -7,6 +7,5 @@ export default function sendRefreshToken(res: Response, refreshToken: string) {
     httpOnly: true,
     maxAge: parseTimeSpanToMilliseconds(process.env.JWT_REFRESH_EXPIRES_IN!),
     secure: IS_PRODUCTION,
-    sameSite: IS_PRODUCTION ? "strict" : undefined,
   });
 }
