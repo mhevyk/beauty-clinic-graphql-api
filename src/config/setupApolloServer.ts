@@ -4,6 +4,7 @@ import { getUser } from "../utils/getUser";
 import { formatError } from "../utils/formatError";
 import { ApolloServerPluginLandingPageLocalDefault } from "apollo-server-core";
 import setupExpressServer from "./setupExpressServer";
+import { IS_PRODUCTION } from "../constants";
 
 const serverConfig: ApolloServerExpressConfig = {
   schema,
@@ -18,6 +19,9 @@ export default async function setupApolloServer() {
   const server = new ApolloServer(serverConfig);
   await server.start();
 
-  server.applyMiddleware({ app });
+  server.applyMiddleware({
+    app,
+    cors: !IS_PRODUCTION
+  });
   startExpressServer(server.graphqlPath);
 }

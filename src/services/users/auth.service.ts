@@ -1,5 +1,4 @@
 import { Inject, Service } from "typedi";
-import { DBService } from "../db.service";
 import { UserService } from "./user.service";
 import APIError from "../../errors/APIError";
 import { User } from ".prisma/client";
@@ -94,10 +93,6 @@ export class AuthService {
 
   public async revokeRefreshTokensForUser(userId: number) {
     return this.userService.revokeRefreshTokensForUserById(userId);
-  }
-
-  public async getMe(userId: number) {
-    return await this.userService.getById(userId);
   }
 
   public async forgotPassword(usernameOrEmail: string) {

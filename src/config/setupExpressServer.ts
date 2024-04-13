@@ -5,7 +5,7 @@ import { TokenService } from "../services/users/token.service";
 import { graphqlUploadExpress } from "graphql-upload-ts";
 import Container from "typedi";
 import { PrismaClient } from "@prisma/client";
-import { DI_CONTAINER_KEYS } from "../constants";
+import { DI_CONTAINER_KEYS, IS_PRODUCTION } from "../constants";
 import sendRefreshToken from "../utils/sendRefreshToken";
 
 const PORT = process.env.PORT ?? 4000;
@@ -18,21 +18,26 @@ export default function setupExpressServer() {
   app.use(cookieParser());
   app.use(graphqlUploadExpress());
 
-  // if (IS_PRODUCTION) {
-  //   app.use(cors({ origin: process.env.CLIENT_URL }));
-  // }
+  if (IS_PRODUCTION) {
+    app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
+  }
 
   app.post("/refresh_token", async (req, res) => {
     const refreshToken = req.cookies[process.env.AUTH_COOKIE_KEY!];
 
+    const badResponse = {
+      ok: false,
+      accessToken: null,
+    };
+
     if (!refreshToken) {
-      return res.status(401).json({ ok: false });
+      return res.status(401).json(badResponse);
     }
 
     const userPayload = tokenService.verifyRefreshToken(refreshToken);
 
     if (!userPayload) {
-      return res.status(401).json({ ok: false });
+      return res.status(401).json(badResponse);
     }
 
     const db = Container.get<PrismaClient>(DI_CONTAINER_KEYS.DATABASE);
@@ -42,11 +47,11 @@ export default function setupExpressServer() {
     });
 
     if (!user) {
-      return res.status(401).json({ ok: false });
+      return res.status(401).json(badResponse);
     }
 
     if (user.tokenVersion !== userPayload.tokenVersion) {
-      return res.status(401).json({ ok: false });
+      return res.status(401).json(badResponse);
     }
 
     sendRefreshToken(res, tokenService.createRefreshToken(user));

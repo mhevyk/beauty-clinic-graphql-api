@@ -1,4 +1,4 @@
-import { Arg, Authorized, Ctx, Int, Mutation, Query, Resolver } from "type-graphql";
+import { Arg, Authorized, Ctx, Int, Mutation, Resolver } from "type-graphql";
 import { ServerContext } from "../../../types/types";
 import {
   AuthResponse,
@@ -6,7 +6,6 @@ import {
   SignInInput,
   SignUpInput,
 } from "./auth.types";
-import { User } from "../user/user.types";
 import { Inject, Service } from "typedi";
 import { AuthService } from "../../../services/users/auth.service";
 import { TokenService } from "../../../services/users/token.service";
@@ -43,26 +42,18 @@ export class AuthResolver {
     return userData;
   }
 
+  @Mutation(() => Boolean)
+  public logout(@Ctx() context: ServerContext) {
+    context.res.clearCookie(process.env.AUTH_COOKIE_KEY!);
+    return true;
+  }
+
   @Authorized([ROLES.ADMIN])
   @Mutation(() => Boolean)
   public async revokeRefreshTokensForUser(
     @Arg("userId", () => Int) userId: number
   ) {
     return await this.authService.revokeRefreshTokensForUser(userId);
-  }
-
-  @Query(() => User, {
-    nullable: true,
-    description: "Return user if user is authenticated and null otherwise",
-  })
-  public async me(@Ctx() context: ServerContext) {
-    const userId = context.user?.userId;
-
-    if (!userId) {
-      return null;
-    }
-
-    return this.authService.getMe(userId);
   }
 
   @Mutation(() => Boolean)
