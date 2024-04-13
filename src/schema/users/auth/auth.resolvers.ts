@@ -10,7 +10,7 @@ import { Inject, Service } from "typedi";
 import { AuthService } from "../../../services/users/auth.service";
 import { TokenService } from "../../../services/users/token.service";
 import sendRefreshToken from "../../../utils/sendRefreshToken";
-import { ROLES } from "../../../constants";
+import { COOKIE_CONFIG, ROLES } from "../../../constants";
 
 @Service()
 @Resolver()
@@ -44,7 +44,7 @@ export class AuthResolver {
 
   @Mutation(() => Boolean)
   public logout(@Ctx() context: ServerContext) {
-    context.res.clearCookie(process.env.AUTH_COOKIE_KEY!);
+    context.res.clearCookie(process.env.AUTH_COOKIE_KEY!, COOKIE_CONFIG);
     return true;
   }
 
