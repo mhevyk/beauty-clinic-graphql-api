@@ -17,6 +17,7 @@ declare global {
       readonly JWT_REFRESH_SECRET: string;
       readonly JWT_REFRESH_EXPIRES_IN: string;
       readonly AUTH_COOKIE_KEY: string;
+      readonly AUTH_COOKIE_DOMAIN: string;
       readonly FORGOT_PASSWORD_SECRET: string;
       readonly FORGOT_PASSWORD_EXPIRES_IN: string;
       readonly ADMIN_EMAIL: string;
