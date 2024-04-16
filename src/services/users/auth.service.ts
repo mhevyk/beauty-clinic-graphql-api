@@ -106,7 +106,7 @@ export class AuthService {
 
     const token = this.tokenService.createResetPasswordToken(user);
     const resetPasswordLink = new URL(
-      `/reset-password/?token=${token}`,
+      `/auth/reset-password/?token=${token}`,
       process.env.CLIENT_URL
     ).href;
 
