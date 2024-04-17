@@ -21,8 +21,18 @@ export class AuthResolver {
   ) {}
 
   @Mutation(() => AuthResponse, { description: "Register a new user" })
-  public async signUp(@Arg("input") input: SignUpInput) {
-    return await this.authService.signUp(input);
+  public async signUp(
+    @Arg("input") input: SignUpInput,
+    @Ctx() context: ServerContext
+  ) {
+    const userData = await this.authService.signUp(input);
+
+    sendRefreshToken(
+      context.res,
+      this.tokenService.createRefreshToken(userData.user)
+    );
+
+    return userData;
   }
 
   @Mutation(() => AuthResponse, {
