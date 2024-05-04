@@ -1,4 +1,4 @@
-import { Arg, Authorized, Mutation, Query, Resolver } from "type-graphql";
+import { Arg, Authorized, Int, Mutation, Query, Resolver } from "type-graphql";
 import { CreateEmployeeInput, Employee } from "./employee.types";
 import { ROLES } from "../../../constants";
 import { Inject, Service } from "typedi";
@@ -13,6 +13,13 @@ export class EmployeeResolver {
   @Query(() => [Employee])
   public async employees() {
     return await this.employeeService.getAll();
+  }
+
+  @Query(() => [Employee])
+  public async qualifiedEmployees(
+    @Arg("treatmentId", () => Int) treatmentId: number
+  ) {
+    return this.employeeService.getQualifiedEmployees(treatmentId);
   }
 
   @Authorized([ROLES.ADMIN])

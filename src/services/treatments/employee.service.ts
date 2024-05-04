@@ -3,14 +3,37 @@ import { DBService } from "../db.service";
 import APIError from "../../errors/APIError";
 import { CreateEmployeeInput } from "../../schema/treatments/employee/employee.types";
 
+const employeeBaseInclude = {
+  treatments: true,
+  treatmentSessions: true, // TODO: exclude treatment and employee from return
+};
+
 @Service()
 export class EmployeeService extends DBService {
   public async getAll() {
-    return this.db.employee.findMany();
+    return this.db.employee.findMany({
+      include: employeeBaseInclude,
+    });
+  }
+
+  public async getQualifiedEmployees(treatmentId: number) {
+    return this.db.employee.findMany({
+      where: {
+        treatments: {
+          some: {
+            id: treatmentId,
+          },
+        },
+      },
+      include: employeeBaseInclude,
+    });
   }
 
   public async getById(id: number) {
-    const employee = await this.db.employee.findUnique({ where: { id } });
+    const employee = await this.db.employee.findUnique({
+      where: { id },
+      include: employeeBaseInclude,
+    });
 
     if (employee === null) {
       throw APIError.NotFound(`Employee with id ${id} was not found`);
@@ -20,13 +43,28 @@ export class EmployeeService extends DBService {
   }
 
   public async create(args: CreateEmployeeInput) {
-    return await this.db.employee.create({ data: { name: args.name } });
-  }
+    const treatmentIds = args.treatmentIds;
 
-  public async updateAvailabilityById(id: number, available: boolean) {
-    await this.db.employee.update({
-      where: { id },
-      data: { available },
+    for (const treatmentId of treatmentIds) {
+      const existingTreatment = await this.db.treatment.findUnique({
+        where: { id: treatmentId },
+      });
+
+      if (existingTreatment === null) {
+        throw APIError.BadRequest(
+          `Treatment with id ${treatmentId} does not exist`
+        );
+      }
+    }
+
+    return await this.db.employee.create({
+      data: {
+        name: args.name,
+        treatments: {
+          connect: treatmentIds.map((treatmentId) => ({ id: treatmentId })),
+        },
+      },
+      include: employeeBaseInclude,
     });
   }
 }
