@@ -83,46 +83,38 @@ model Post {
 model Employee {
   id                Int                @id @default(autoincrement())
   name              String
-  available         Boolean            @default(true)
+  treatments        Treatment[] // should be specified while creation
   treatmentSessions TreatmentSession[]
 }
 
 model Treatment {
-  id                Int                @id @default(autoincrement())
-  name              String
-  pricePerUnit      Float
-  duration          Int
-  imageUrl          String? // optional image url because we can add it later
-  treatmentSessions TreatmentSession[]
+  id               Int                @id @default(autoincrement())
+  name             String
+  pricePerUnit     Float
+  duration         Int
+  imageUrl         String? // optional image url because we can add it later
+  employees        Employee[]
+  treatmentSession TreatmentSession[]
 }
 
 model TreatmentSession {
-  id                   Int         @id @default(autoincrement())
-  sessionStartDatetime DateTime?
-  sessionEndDatetime   DateTime?
-  employeeId           Int
-  employee             Employee    @relation(fields: [employeeId], references: [id])
-  treatmentId          Int
-  treatment            Treatment   @relation(fields: [treatmentId], references: [id])
-  orderItems           OrderItem[]
-  createdAt            DateTime    @default(now())
-}
-
-model OrderItem {
-  id                 Int              @id @default(autoincrement())
-  quantity           Int
-  treatmentSession   TreatmentSession @relation(fields: [treatmentSessionId], references: [id])
-  treatmentSessionId Int
-  orderId            Int?
-  order              Order?           @relation(fields: [orderId], references: [id])
+  id          Int       @id @default(autoincrement())
+  startsAt    DateTime
+  endsAt      DateTime
+  employeeId  Int
+  employee    Employee  @relation(fields: [employeeId], references: [id])
+  treatmentId Int
+  treatment   Treatment @relation(fields: [treatmentId], references: [id])
+  orderId     Int
+  order       Order     @relation(fields: [orderId], references: [id])
 }
 
 model Order {
-  id              Int         @id @default(autoincrement())
-  status          OrderStatus @default(ACCEPTED)
+  id              Int                @id @default(autoincrement())
+  status          OrderStatus        @default(ACCEPTED)
+  orderedSessions TreatmentSession[]
   userId          Int
-  user            User        @relation(fields: [userId], references: [id])
+  user            User               @relation(fields: [userId], references: [id])
   message         String?
-  orderedSessions OrderItem[]
-  createdAt       DateTime    @default(now())
+  createdAt       DateTime           @default(now())
 }
