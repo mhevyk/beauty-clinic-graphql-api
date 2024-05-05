@@ -25,6 +25,10 @@ export class TreatmentService extends DBService {
     return treatment;
   }
 
+  public async getManyById(ids: number[]) {
+    return await this.db.treatment.findMany({ where: { id: { in: ids } } });
+  }
+
   public async create(args: CreateTreatmentArgs) {
     return await this.db.treatment.create({
       data: {

@@ -1,5 +1,7 @@
-import { IsNotEmpty, MinLength } from "class-validator";
-import { Field, ID, InputType, ObjectType } from "type-graphql";
+import { ArrayMinSize, IsNotEmpty, MinLength } from "class-validator";
+import { Field, InputType, Int, ObjectType } from "type-graphql";
+import { Treatment } from "../treatment/treatment.types";
+import { TreatmentSession } from "../treatment-session/treatment-session.types";
 
 @InputType()
 export class CreateEmployeeInput {
@@ -7,16 +9,24 @@ export class CreateEmployeeInput {
   @MinLength(3)
   @Field()
   name: string;
+
+  @IsNotEmpty()
+  @ArrayMinSize(1)
+  @Field(() => [Int])
+  treatmentIds: number[];
 }
 
 @ObjectType()
 export class Employee {
-  @Field(() => ID)
+  @Field(() => Int)
   id: number;
 
   @Field()
   name: string;
 
-  @Field()
-  available: boolean;
+  @Field(() => [Treatment])
+  treatments: Treatment[];
+
+  @Field(() => [TreatmentSession])
+  treatmentSessions: TreatmentSession[];
 }
