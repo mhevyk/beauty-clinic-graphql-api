@@ -1,4 +1,4 @@
-import { ArgsType, Field, ID, InputType, Int, ObjectType } from "type-graphql";
+import { ArgsType, Field, ID, Int, ObjectType } from "type-graphql";
 import { Employee } from "../employee/employee.types";
 import { Treatment } from "../treatment/treatment.types";
 import { IsDate, IsNotEmpty } from "class-validator";
@@ -8,11 +8,11 @@ export class TreatmentSession {
   @Field(() => ID)
   id: number;
 
-  @Field({ nullable: true })
-  sessionStartDatetime?: Date;
+  @Field()
+  startsAt: Date;
 
-  @Field({ nullable: true })
-  sessionEndDatetime?: Date;
+  @Field()
+  endsAt: Date;
 
   @Field()
   treatment: Treatment;
@@ -21,41 +21,29 @@ export class TreatmentSession {
   employee: Employee;
 }
 
-@InputType()
-export class CreateTreatmentSessionInput {
-  @IsNotEmpty()
-  @Field(() => Int)
-  treatmentId: number;
+@ArgsType()
+export class GetAvailableTreatmentSessionHoursArgs {
+  @Field()
+  day: Date;
 
   @IsNotEmpty()
   @Field(() => Int)
   employeeId: number;
 }
 
-@InputType()
-export class UpdateTreatmentSessionDatetimeInput {
+@ArgsType()
+export class GetTreatmentSessionAvailabilityArgs {
   @IsNotEmpty()
   @Field(() => Int)
-  treatmentSessionId: number;
+  employeeId: number;
 
   @IsNotEmpty()
-  @Field()
-  sessionStartDatetime: Date;
-}
-
-@ArgsType()
-export class AvailableSessionsHoursArgs {
-  @Field()
   @IsDate()
+  @Field()
+  startDate: Date;
+
   @IsNotEmpty()
-  date: Date;
-}
-
-@ObjectType()
-export class DateRange {
+  @IsDate()
   @Field()
-  start: Date;
-
-  @Field()
-  end: Date;
+  endDate: Date;
 }

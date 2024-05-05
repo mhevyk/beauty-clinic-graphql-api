@@ -2,17 +2,12 @@ import { Inject, Service } from "typedi";
 import { DBService } from "../db.service";
 import {
   CreateOrderByAuthorizedUserInput,
-  CreateOrderTreatmentSessionInput,
   Order,
 } from "../../schema/treatments/order/order.types";
-import { TreatmentSessionService } from "./treatment-session.service";
+import { TreatmentService } from "./treatment.service";
+import { addMinutes } from "date-fns";
+import { EmployeeService } from "./employee.service";
 import APIError from "../../errors/APIError";
-
-type CreateOrderItemArgs = {
-  orderId: number;
-  quantity: number;
-  treatmentSessionId: number;
-};
 
 type CreateOrderArgs = CreateOrderByAuthorizedUserInput & {
   userId: number;
@@ -21,7 +16,8 @@ type CreateOrderArgs = CreateOrderByAuthorizedUserInput & {
 @Service()
 export class OrderService extends DBService {
   constructor(
-    @Inject() private readonly treatmentSessionService: TreatmentSessionService
+    @Inject() private readonly treatmentService: TreatmentService,
+    @Inject() private readonly employeeService: EmployeeService
   ) {
     super();
   }
@@ -32,12 +28,8 @@ export class OrderService extends DBService {
         user: true,
         orderedSessions: {
           include: {
-            treatmentSession: {
-              include: {
-                employee: true,
-                treatment: true,
-              },
-            },
+            treatment: true,
+            employee: true,
           },
         },
       },
@@ -51,12 +43,8 @@ export class OrderService extends DBService {
         user: true,
         orderedSessions: {
           include: {
-            treatmentSession: {
-              include: {
-                employee: true,
-                treatment: true,
-              },
-            },
+            treatment: true,
+            employee: true,
           },
         },
       },
@@ -65,6 +53,14 @@ export class OrderService extends DBService {
 
   public async create(args: CreateOrderArgs) {
     return await this.db.$transaction(async (tx) => {
+      const getEmployeeByIdInTransaction = this.employeeService.getById.bind({
+        db: tx,
+      });
+
+      const getTreatmentByIdInTransaction = this.treatmentService.getById.bind({
+        db: tx,
+      });
+
       const order = await tx.order.create({
         data: {
           message: args.message,
@@ -72,18 +68,43 @@ export class OrderService extends DBService {
         },
       });
 
-      const createOrderItemWithinTransation = this.createOrderItem.bind({
-        db: tx,
-      });
-
       const orderItemPromises = args.treatmentSessions.map(
-        async (orderItemInput) => {
-          await this.validateOrderItem(orderItemInput);
+        async (treatmentSession) => {
+          const { employeeId, treatmentId, startsAt } = treatmentSession;
 
-          return await createOrderItemWithinTransation({
-            orderId: order.id,
-            treatmentSessionId: orderItemInput.treatmentSessionId,
-            quantity: orderItemInput.quantity,
+          // TODO: add validation so that user cannot create order on weekend and in past
+          if (startsAt.toString() === "Invalid Date") {
+            throw APIError.BadRequest("Invalid start date provided");
+          }
+
+          const existingSession = await tx.treatmentSession.findFirst({
+            where: {
+              AND: [
+                { startsAt: { lte: startsAt } },
+                { endsAt: { gt: startsAt } },
+              ],
+            },
+          });
+
+          if (existingSession !== null) {
+            throw APIError.BadRequest(
+              `Session from ${existingSession.startsAt} to ${existingSession.endsAt} is already booked`
+            );
+          }
+
+          const employee = await getEmployeeByIdInTransaction(employeeId);
+
+          const treatment = await getTreatmentByIdInTransaction(treatmentId);
+          const endsAt = addMinutes(startsAt, treatment.duration);
+
+          return await tx.treatmentSession.create({
+            data: {
+              startsAt: startsAt,
+              endsAt: endsAt,
+              employeeId: employee.id,
+              treatmentId: treatment.id,
+              orderId: order.id,
+            },
           });
         }
       );
@@ -94,33 +115,9 @@ export class OrderService extends DBService {
     });
   }
 
-  private async validateOrderItem(orderItem: CreateOrderTreatmentSessionInput) {
-    const isTreatmentSessionAvailable =
-      await this.treatmentSessionService.checkAvailableById(
-        orderItem.treatmentSessionId
-      );
-
-    if (isTreatmentSessionAvailable) {
-      throw APIError.BadRequest(
-        `Treatment session with id "${orderItem.treatmentSessionId}" don't have start and end time so it cannot be ordered!`
-      );
-    }
-  }
-
   public async calculateTotalPrice(orderedSessions: Order["orderedSessions"]) {
-    return orderedSessions.reduce((sum, { treatmentSession, quantity }) => {
-      const pricePerUnit = treatmentSession.treatment.pricePerUnit;
-      return sum + pricePerUnit * quantity;
+    return orderedSessions.reduce((sum, { treatment }) => {
+      return sum + treatment.pricePerUnit;
     }, 0);
-  }
-
-  private async createOrderItem(args: CreateOrderItemArgs) {
-    return await this.db.orderItem.create({
-      data: {
-        order: { connect: { id: args.orderId } },
-        quantity: args.quantity,
-        treatmentSession: { connect: { id: args.treatmentSessionId } },
-      },
-    });
   }
 }

@@ -1,5 +1,5 @@
 import { ArrayMinSize, IsNotEmpty, MinLength } from "class-validator";
-import { Field, ID, InputType, Int, ObjectType } from "type-graphql";
+import { Field, InputType, Int, ObjectType } from "type-graphql";
 import { Treatment } from "../treatment/treatment.types";
 import { TreatmentSession } from "../treatment-session/treatment-session.types";
 
@@ -18,7 +18,7 @@ export class CreateEmployeeInput {
 
 @ObjectType()
 export class Employee {
-  @Field(() => ID)
+  @Field(() => Int)
   id: number;
 
   @Field()

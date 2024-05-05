@@ -1,9 +1,4 @@
-import {
-  IsDate,
-  IsNotEmpty,
-  IsOptional,
-  IsPhoneNumber,
-} from "class-validator";
+import { ArrayMinSize, IsDate, IsNotEmpty, IsOptional, IsPhoneNumber } from "class-validator";
 import { Field, ObjectType, Int, InputType, ID, Float } from "type-graphql";
 import { User } from "../../users/user/user.types";
 import { TreatmentSession } from "../treatment-session/treatment-session.types";
@@ -16,19 +11,27 @@ export class CreateOrderResponse {
 }
 
 @InputType()
-export class CreateOrderTreatmentSessionInput {
+export class OrderTreatmentSession {
+  @IsNotEmpty()
   @Field(() => Int)
-  treatmentSessionId: number
+  treatmentId: number;
 
+  @IsNotEmpty()
   @Field(() => Int)
-  quantity: number;
+  employeeId: number;
+
+  @IsNotEmpty()
+  @IsDate()
+  @Field()
+  startsAt: Date;
 }
 
 @InputType()
 class CommonOrderInput {
   @IsNotEmpty()
-  @Field(() => [CreateOrderTreatmentSessionInput])
-  treatmentSessions: CreateOrderTreatmentSessionInput[];
+  @ArrayMinSize(1)
+  @Field(() => [OrderTreatmentSession])
+  treatmentSessions: OrderTreatmentSession[];
 
   @IsOptional()
   @Field({ nullable: true })
@@ -55,18 +58,6 @@ export class CreateOrderByGuestUserInput extends CommonOrderInput {
 }
 
 @ObjectType()
-class OrderedTreatmentSession {
-  @Field(() => ID)
-  id: number;
-
-  @Field(() => TreatmentSession)
-  treatmentSession: TreatmentSession;
-
-  @Field(() => Int)
-  quantity: number;
-}
-
-@ObjectType()
 export class Order {
   @Field(() => Int)
   id: number;
@@ -80,8 +71,8 @@ export class Order {
   @Field({ nullable: true })
   message?: string;
 
-  @Field(() => [OrderedTreatmentSession])
-  orderedSessions: OrderedTreatmentSession[];
+  @Field(() => [TreatmentSession])
+  orderedSessions: TreatmentSession[];
 
   @Field()
   createdAt: Date;
