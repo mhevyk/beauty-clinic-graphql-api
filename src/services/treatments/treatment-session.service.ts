@@ -33,6 +33,7 @@ export class TreatmentSessionService extends DBService {
     employeeId,
     bookedSessions,
   }: getAvailableTreatmentSessionHoursArgs) {
+    console.log(day.toLocaleString(), day.getTimezoneOffset());
     const hours = this.getWorkingHours(day);
 
     if (hours.length === 0) {
