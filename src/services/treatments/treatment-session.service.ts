@@ -16,6 +16,11 @@ import { GetTreatmentSessionAvailabilityArgs } from "../../schema/treatments/tre
 
 const SESSION_INTERVAL_MIN = 30;
 
+function withoutTimezone(dateArg: Date) {
+  const date = new Date(dateArg);
+  return new Date(date.getTime() + date.getTimezoneOffset() * 60000);
+}
+
 type getAvailableTreatmentSessionHoursArgs = {
   day: Date;
 } & (
@@ -138,6 +143,8 @@ export class TreatmentSessionService extends DBService {
   }
 
   private getWorkingHours(date: Date) {
+    date = withoutTimezone(date);
+
     if (isWeekend(date)) {
       return [];
     }
@@ -150,16 +157,19 @@ export class TreatmentSessionService extends DBService {
 
     const startTime = set(date, {
       ...baseReset,
-      hours: 10,
+      hours: 13,
     });
 
     const endTime = set(startTime, {
       ...baseReset,
-      hours: 16,
+      hours: 19,
     });
 
     const dates = [];
-    const now = new Date();
+    const now = set(new Date(), {
+      ...baseReset,
+      hours: 0,
+    });
 
     for (
       let currentTime = startTime;
