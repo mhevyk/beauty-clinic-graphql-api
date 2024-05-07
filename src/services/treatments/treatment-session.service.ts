@@ -142,7 +142,6 @@ export class TreatmentSessionService extends DBService {
   }
 
   private getWorkingHours(date: Date) {
-    date = withoutTimezone(date);
     if (isWeekend(date)) {
       return [];
     }
