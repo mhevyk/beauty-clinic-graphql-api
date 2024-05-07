@@ -1,17 +1,14 @@
 import { Service } from "typedi";
 import { DBService } from "../db.service";
 import {
+  addMinutes,
   differenceInMinutes,
   eachDayOfInterval,
-  eachHourOfInterval,
   endOfDay,
-  getHours,
   isBefore,
-  isToday,
   isWeekend,
   isWithinInterval,
   set,
-  setHours,
   startOfDay,
 } from "date-fns";
 import APIError from "../../errors/APIError";
@@ -25,11 +22,6 @@ type getAvailableTreatmentSessionHoursArgs = {
   | { employeeId: number; bookedSessions?: never }
   | { employeeId?: never; bookedSessions: any[] }
 );
-
-function withoutTimezone(date: Date) {
-  const userTimezoneOffset = date.getTimezoneOffset() * 60000;
-  return new Date(date.getTime() + userTimezoneOffset);
-}
 
 @Service()
 export class TreatmentSessionService extends DBService {
@@ -86,31 +78,16 @@ export class TreatmentSessionService extends DBService {
   public async getTreatmentSessionAvailability(
     args: GetTreatmentSessionAvailabilityArgs
   ) {
-    const {
-      startDate: startDateLocal,
-      endDate: endDateLocal,
-      employeeId,
-    } = args;
-
-    const startDate = withoutTimezone(startDateLocal);
-    const endDate = withoutTimezone(endDateLocal);
+    const { startDate, endDate, employeeId } = args;
 
     if (isBefore(endDate, startDate)) {
       throw APIError.BadRequest("Start date should be before end date");
     }
 
-    console.log("________________________-");
-    console.log("STARTDATE: ", startDate, "ENDDATE: ", endDate);
-    console.log("________________________-");
-
     const dayRange = eachDayOfInterval({
       start: startDate,
       end: endDate,
     });
-
-    console.log("________________________-");
-    console.log("DAY_RANGE: ", dayRange);
-    console.log("________________________-");
 
     const bookedTreatmentSessions = await this.db.treatmentSession.findMany({
       where: {
@@ -132,10 +109,6 @@ export class TreatmentSessionService extends DBService {
     });
 
     const result = await Promise.all(sessionsAvailabilityPromises);
-
-    console.log("________________________-");
-    console.log("DAY_RANGE: ", result);
-    console.log("________________________-");
 
     return result;
   }
@@ -164,43 +137,42 @@ export class TreatmentSessionService extends DBService {
     });
   }
 
-  private getWorkingHours(dateFromArgs: Date) {
-    const userTimezoneOffset = dateFromArgs.getTimezoneOffset() * 60000;
-    const date = new Date(dateFromArgs.getTime() + userTimezoneOffset);
-
+  private getWorkingHours(date: Date) {
     if (isWeekend(date)) {
       return [];
     }
 
-    const currentHour = getHours(date);
-    console.log("HOURS", 10, currentHour, 16);
-    const endHour = 16;
+    const baseReset = {
+      minutes: 0,
+      seconds: 0,
+      milliseconds: 0,
+    };
 
-    if (isToday(date) && currentHour >= endHour) {
-      return [];
-    }
-
-    const startHour = isToday(date) ? Math.max(currentHour + 1, 10) : 10;
-
-    if (isToday(date) && startHour > endHour) {
-      return [];
-    }
-
-    const startDate = setHours(date, startHour);
-
-    const endDate = set(date, {
-      hours: endHour,
-      minutes: 30,
+    const startTime = set(date, {
+      ...baseReset,
+      hours: 10,
     });
 
-    const sessionsRange = eachHourOfInterval(
-      {
-        start: startDate,
-        end: endDate,
-      },
-      { step: 0.5 }
-    );
+    const endTime = set(startTime, {
+      ...baseReset,
+      hours: 16,
+    });
 
-    return sessionsRange;
+    const dates = [];
+    const now = new Date();
+
+    for (
+      let currentTime = startTime;
+      currentTime <= endTime;
+      currentTime = addMinutes(currentTime, 30)
+    ) {
+      if (isBefore(currentTime, now)) {
+        continue;
+      }
+
+      dates.push(currentTime);
+    }
+
+    return dates;
   }
 }
