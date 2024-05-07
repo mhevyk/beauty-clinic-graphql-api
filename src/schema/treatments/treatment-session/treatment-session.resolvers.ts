@@ -1,4 +1,4 @@
-import { Args, Query, Resolver } from "type-graphql";
+import { Args, Field, Int, ObjectType, Query, Resolver } from "type-graphql";
 import { Inject, Service } from "typedi";
 import {
   GetAvailableTreatmentSessionHoursArgs,
@@ -6,6 +6,15 @@ import {
   TreatmentSession,
 } from "./treatment-session.types";
 import { TreatmentSessionService } from "../../../services/treatments/treatment-session.service";
+
+@ObjectType()
+class Pair {
+  @Field()
+  hasSessions: boolean;
+
+  @Field()
+  day: Date;
+}
 
 @Service()
 @Resolver(TreatmentSession)
@@ -23,7 +32,7 @@ export class TreatmentSessionResolver {
     );
   }
 
-  @Query(() => [Boolean])
+  @Query(() => [Pair])
   public async getTreatmentSessionAvailability(
     @Args() args: GetTreatmentSessionAvailabilityArgs
   ) {

@@ -26,6 +26,11 @@ type getAvailableTreatmentSessionHoursArgs = {
   | { employeeId?: never; bookedSessions: any[] }
 );
 
+function withoutTimezone(date: Date) {
+  const userTimezoneOffset = date.getTimezoneOffset() * 60000;
+  return new Date(date.getTime() + userTimezoneOffset);
+}
+
 @Service()
 export class TreatmentSessionService extends DBService {
   public async getAvailableTreatmentSessionHours({
@@ -81,16 +86,31 @@ export class TreatmentSessionService extends DBService {
   public async getTreatmentSessionAvailability(
     args: GetTreatmentSessionAvailabilityArgs
   ) {
-    const { startDate, endDate, employeeId } = args;
+    const {
+      startDate: startDateLocal,
+      endDate: endDateLocal,
+      employeeId,
+    } = args;
+
+    const startDate = withoutTimezone(startDateLocal);
+    const endDate = withoutTimezone(endDateLocal);
 
     if (isBefore(endDate, startDate)) {
       throw APIError.BadRequest("Start date should be before end date");
     }
 
+    console.log("________________________-");
+    console.log("STARTDATE: ", startDate, "ENDDATE: ", endDate);
+    console.log("________________________-");
+
     const dayRange = eachDayOfInterval({
       start: startDate,
       end: endDate,
     });
+
+    console.log("________________________-");
+    console.log("DAY_RANGE: ", dayRange);
+    console.log("________________________-");
 
     const bookedTreatmentSessions = await this.db.treatmentSession.findMany({
       where: {
@@ -108,10 +128,16 @@ export class TreatmentSessionService extends DBService {
         bookedSessions: bookedTreatmentSessions,
       });
 
-      return availableHours.length !== 0;
+      return { day: day, hasSessions: availableHours.length !== 0 };
     });
 
-    return await Promise.all(sessionsAvailabilityPromises);
+    const result = await Promise.all(sessionsAvailabilityPromises);
+
+    console.log("________________________-");
+    console.log("DAY_RANGE: ", result);
+    console.log("________________________-");
+
+    return result;
   }
 
   private async getBookedSessionsByEmployee({
@@ -138,12 +164,16 @@ export class TreatmentSessionService extends DBService {
     });
   }
 
-  private getWorkingHours(date: Date) {
+  private getWorkingHours(dateFromArgs: Date) {
+    const userTimezoneOffset = dateFromArgs.getTimezoneOffset() * 60000;
+    const date = new Date(dateFromArgs.getTime() + userTimezoneOffset);
+
     if (isWeekend(date)) {
       return [];
     }
 
-    const currentHour = getHours(new Date());
+    const currentHour = getHours(date);
+    console.log("HOURS", 10, currentHour, 16);
     const endHour = 16;
 
     if (isToday(date) && currentHour >= endHour) {
