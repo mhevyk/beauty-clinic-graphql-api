@@ -154,12 +154,12 @@ export class TreatmentSessionService extends DBService {
 
     const startTime = set(date, {
       ...baseReset,
-      hours: 13,
+      hours: 10,
     });
 
     const endTime = set(startTime, {
       ...baseReset,
-      hours: 19,
+      hours: 16,
     });
 
     const dates = [];

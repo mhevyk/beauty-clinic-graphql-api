@@ -8,6 +8,9 @@ const prisma = new PrismaClient();
 
 Container.set<PrismaClient>(DI_CONTAINER_KEYS.DATABASE, prisma);
 
+// TODO: think of replacing it
+process.env.TZ = "Europe/Kyiv";
+
 const start = async () => {
   await setupApolloServer();
 };
