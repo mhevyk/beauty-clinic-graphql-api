@@ -16,11 +16,6 @@ import { GetTreatmentSessionAvailabilityArgs } from "../../schema/treatments/tre
 
 const SESSION_INTERVAL_MIN = 30;
 
-function withoutTimezone(dateArg: Date) {
-  const date = new Date(dateArg);
-  return new Date(date.getTime() + date.getTimezoneOffset() * 60000);
-}
-
 type getAvailableTreatmentSessionHoursArgs = {
   day: Date;
 } & (
@@ -109,12 +104,10 @@ export class TreatmentSessionService extends DBService {
         bookedSessions: bookedTreatmentSessions,
       });
 
-      return { day: day, hasSessions: availableHours.length !== 0 };
+      return availableHours.length !== 0;
     });
 
-    const result = await Promise.all(sessionsAvailabilityPromises);
-
-    return result;
+    return await Promise.all(sessionsAvailabilityPromises);
   }
 
   private async getBookedSessionsByEmployee({
