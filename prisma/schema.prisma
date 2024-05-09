@@ -67,7 +67,7 @@ model Comment {
 
 model Post {
   id         Int            @id @default(autoincrement())
-  title      String
+  title      String         @unique
   summary    String
   content    String
   imageUrl   String? // optional image url because we can add it later
@@ -82,14 +82,14 @@ model Post {
 
 model Employee {
   id                Int                @id @default(autoincrement())
-  name              String
+  name              String             @unique
   treatments        Treatment[] // should be specified while creation
   treatmentSessions TreatmentSession[]
 }
 
 model Treatment {
   id               Int                @id @default(autoincrement())
-  name             String
+  name             String             @unique
   pricePerUnit     Float
   duration         Int
   imageUrl         String? // optional image url because we can add it later
