@@ -1,7 +1,6 @@
 import { Service } from "typedi";
 import { UserRole } from ".prisma/client";
 import { DBService } from "../db.service";
-import APIError from "../../errors/APIError";
 
 type CreateUserArgs = {
   email: string;

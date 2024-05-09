@@ -9,6 +9,9 @@ export class User {
   @Field()
   username: string;
 
+  @Field({ nullable: true })
+  phoneNumber?: string;
+
   @Field()
   email: string;
 

@@ -1,4 +1,13 @@
-import { Arg, Authorized, Ctx, Int, Mutation, Resolver } from "type-graphql";
+import {
+  Arg,
+  Authorized,
+  Ctx,
+  Int,
+  Mutation,
+  Query,
+  Resolver,
+  UnauthorizedError,
+} from "type-graphql";
 import { ServerContext } from "../../../types/types";
 import {
   AuthResponse,
@@ -11,13 +20,16 @@ import { AuthService } from "../../../services/users/auth.service";
 import { TokenService } from "../../../services/users/token.service";
 import sendRefreshToken from "../../../utils/sendRefreshToken";
 import { COOKIE_CONFIG, ROLES } from "../../../constants";
+import { UserService } from "../../../services/users/user.service";
+import { User } from "../user/user.types";
 
 @Service()
 @Resolver()
 export class AuthResolver {
   constructor(
     @Inject() private readonly authService: AuthService,
-    @Inject() private readonly tokenService: TokenService
+    @Inject() private readonly tokenService: TokenService,
+    @Inject() private readonly userService: UserService
   ) {}
 
   @Mutation(() => AuthResponse, { description: "Register a new user" })
@@ -56,6 +68,18 @@ export class AuthResolver {
   public logout(@Ctx() context: ServerContext) {
     context.res.clearCookie(process.env.AUTH_COOKIE_KEY!, COOKIE_CONFIG);
     return true;
+  }
+
+  @Authorized()
+  @Query(() => User)
+  public async getCurrentUserDetails(@Ctx() context: ServerContext) {
+    const userId = context.user?.userId;
+
+    if (!userId) {
+      throw new UnauthorizedError();
+    }
+
+    return await this.userService.getById(userId);
   }
 
   @Authorized([ROLES.ADMIN])
