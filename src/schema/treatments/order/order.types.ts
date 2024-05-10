@@ -1,8 +1,15 @@
-import { ArrayMinSize, IsDate, IsNotEmpty, IsOptional, IsPhoneNumber } from "class-validator";
-import { Field, ObjectType, Int, InputType, ID, Float } from "type-graphql";
+import {
+  ArrayMinSize,
+  IsDate,
+  IsNotEmpty,
+  IsOptional,
+  Matches,
+} from "class-validator";
+import { Field, ObjectType, Int, InputType, Float } from "type-graphql";
 import { User } from "../../users/user/user.types";
 import { TreatmentSession } from "../treatment-session/treatment-session.types";
 import { OrderStatus } from "@prisma/client";
+import { PHONE_NUMBER_PATTERN } from "../../../constants";
 
 @ObjectType()
 export class CreateOrderResponse {
@@ -53,7 +60,9 @@ export class CreateOrderByGuestUserInput extends CommonOrderInput {
 
   @IsNotEmpty()
   @Field()
-  @IsPhoneNumber("US")
+  @Matches(PHONE_NUMBER_PATTERN, {
+    message: "Phone number must match pattern (xxx) xxx-xxxx",
+  })
   phoneNumber: string;
 }
 

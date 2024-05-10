@@ -4,10 +4,11 @@ import {
   IsEmail,
   IsNotEmpty,
   IsOptional,
-  IsPhoneNumber,
   Length,
+  Matches,
   MinLength,
 } from "class-validator";
+import { PHONE_NUMBER_PATTERN } from "../../../constants";
 
 @ObjectType()
 export class AuthResponse {
@@ -40,8 +41,10 @@ export class SignUpInput extends PasswordInput {
   @Field()
   email: string;
 
-  @IsPhoneNumber("US")
   @IsOptional()
+  @Matches(PHONE_NUMBER_PATTERN, {
+    message: "Phone number must match pattern (xxx) xxx-xxxx",
+  })
   @Field({ nullable: true })
   phoneNumber?: string;
 }
