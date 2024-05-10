@@ -40,7 +40,7 @@ export class SignUpInput extends PasswordInput {
   @Field()
   email: string;
 
-  @IsPhoneNumber()
+  @IsPhoneNumber("US")
   @IsOptional()
   @Field({ nullable: true })
   phoneNumber?: string;

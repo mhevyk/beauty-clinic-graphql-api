@@ -53,7 +53,7 @@ export class CreateOrderByGuestUserInput extends CommonOrderInput {
 
   @IsNotEmpty()
   @Field()
-  @IsPhoneNumber()
+  @IsPhoneNumber("US")
   phoneNumber: string;
 }
 
