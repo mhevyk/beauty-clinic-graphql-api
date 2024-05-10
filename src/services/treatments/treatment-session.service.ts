@@ -134,6 +134,7 @@ export class TreatmentSessionService extends DBService {
     });
   }
 
+  // TODO: book session at least 30 minutes before session start
   private getWorkingHours(date: Date) {
     if (isWeekend(date)) {
       return [];
@@ -153,13 +154,11 @@ export class TreatmentSessionService extends DBService {
     const endTime = set(startTime, {
       ...baseReset,
       hours: 16,
+      minutes: 30,
     });
 
-    const dates = [];
-    const now = set(new Date(), {
-      ...baseReset,
-      hours: 0,
-    });
+    const dates: Date[] = [];
+    const now = new Date();
 
     for (
       let currentTime = startTime;
