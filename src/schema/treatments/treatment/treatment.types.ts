@@ -3,7 +3,6 @@ import {
   ArgsType,
   Field,
   Float,
-  ID,
   InputType,
   Int,
   ObjectType,
@@ -41,7 +40,7 @@ export class CreateTreatmentInput {
 
 @ObjectType()
 export class Treatment {
-  @Field(() => ID)
+  @Field(() => Int)
   id: string;
 
   @Field()
