@@ -21,7 +21,7 @@ export default async function setupApolloServer() {
 
   server.applyMiddleware({
     app,
-    cors: !IS_PRODUCTION
+    cors: false
   });
   startExpressServer(server.graphqlPath);
 }

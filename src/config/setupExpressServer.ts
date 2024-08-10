@@ -18,9 +18,14 @@ export default function setupExpressServer() {
   app.use(cookieParser());
   app.use(graphqlUploadExpress());
 
-  if (IS_PRODUCTION) {
-    app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
-  }
+  // if (IS_PRODUCTION) {
+  app.use(
+    cors({
+      origin: [process.env.CLIENT_URL!, "https://studio.apollographql.com"],
+      credentials: true,
+    })
+  );
+  // }
 
   app.post("/refresh_token", async (req, res) => {
     const refreshToken = req.cookies[process.env.AUTH_COOKIE_KEY!];

@@ -80,6 +80,7 @@ export class OrderService extends DBService {
           const existingSession = await tx.treatmentSession.findFirst({
             where: {
               AND: [
+                { employeeId },
                 { startsAt: { lte: startsAt } },
                 { endsAt: { gt: startsAt } },
               ],
