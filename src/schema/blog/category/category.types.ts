@@ -1,5 +1,5 @@
 import { IsString, Length } from "class-validator";
-import { Field, ID, InputType, ObjectType } from "type-graphql";
+import { Field, Int, InputType, ObjectType } from "type-graphql";
 
 @InputType()
 export class CreateCategoryInput {
@@ -11,7 +11,7 @@ export class CreateCategoryInput {
 
 @ObjectType()
 export class PostCategory {
-  @Field(() => ID)
+  @Field(() => Int)
   id: number;
 
   @Field()

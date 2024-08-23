@@ -68,9 +68,7 @@ model Comment {
 model Post {
   id         Int            @id @default(autoincrement())
   title      String         @unique
-  summary    String
   content    String
-  imageUrl   String? // optional image url because we can add it later
   viewsCount Int            @default(0)
   likesCount Int            @default(0)
   authorId   Int
@@ -78,6 +76,7 @@ model Post {
   categories PostCategory[]
   comments   Comment[]
   createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
 }
 
 model Employee {

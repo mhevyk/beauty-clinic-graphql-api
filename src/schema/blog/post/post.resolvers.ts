@@ -36,9 +36,10 @@ export class PostResolver {
   }
 
   @Authorized([ROLES.ADMIN])
-  @Mutation(() => Post)
+  @Mutation(() => Boolean)
   public async createPost(@Arg("input") input: CreatePostInput) {
-    return await this.postService.create(input);
+    await this.postService.create(input);
+    return true;
   }
 
   @FieldResolver(() => Int)

@@ -1,4 +1,4 @@
-import { Field, ID, InputType, Int, ObjectType } from "type-graphql";
+import { Field, InputType, Int, ObjectType } from "type-graphql";
 import { User } from "../../users/user/user.types";
 import { PostCategory } from "../category/category.types";
 import { Comment } from "../comment/comment.types";
@@ -7,7 +7,6 @@ import {
   IsArray,
   IsInt,
   IsNotEmpty,
-  IsOptional,
   IsString,
   Length,
 } from "class-validator";
@@ -21,15 +20,7 @@ export class CreatePostInput {
 
   @IsNotEmpty()
   @Field()
-  summary: string;
-
-  @IsNotEmpty()
-  @Field()
   content: string;
-
-  @IsOptional()
-  @Field({ nullable: true })
-  imageUrl?: string;
 
   @IsNotEmpty()
   @IsInt()
@@ -45,20 +36,14 @@ export class CreatePostInput {
 
 @ObjectType()
 export class Post {
-  @Field(() => ID)
-  id: string;
+  @Field(() => Int)
+  id: number;
 
   @Field()
   title: string;
 
   @Field()
-  summary: string;
-
-  @Field()
   content: string;
-
-  @Field()
-  imageUrl: string;
 
   @Field(() => Int, {
     description: "Represents post estimated read time in minutes",
@@ -67,6 +52,9 @@ export class Post {
 
   @Field()
   createdAt: Date;
+
+  @Field()
+  updatedAt: Date;
 
   @Field(() => Int)
   viewsCount: number;

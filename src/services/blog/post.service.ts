@@ -3,10 +3,8 @@ import { DBService } from "../db.service";
 
 type CreatePostArgs = {
   title: string;
-  summary: string;
   content: string;
   authorId: number;
-  imageUrl?: string;
   categoryIds: number[];
 };
 
@@ -30,10 +28,8 @@ export class PostService extends DBService {
     return await this.db.post.create({
       data: {
         title: args.title,
-        summary: args.summary,
         content: args.content,
         author: { connect: { id: args.authorId } },
-        imageUrl: args.imageUrl,
         categories: {
           connect: args.categoryIds.map((categoryId) => ({ id: categoryId })),
         },
