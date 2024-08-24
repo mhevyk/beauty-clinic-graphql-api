@@ -8,15 +8,34 @@ type CreatePostArgs = {
   categoryIds: number[];
 };
 
+type GetAllPostsArgs = {
+  category: string;
+};
+
 @Service()
 export class PostService extends DBService {
-  public async getAll() {
+  public async getAll(args: GetAllPostsArgs) {
+    let filter;
+
+    if (args.category) {
+      filter = {
+        where: {
+          categories: {
+            some: {
+              slug: args.category,
+            },
+          },
+        },
+      };
+    }
+
     return await this.db.post.findMany({
       include: {
         author: true,
         categories: true,
         comments: true,
       },
+      ...filter,
     });
   }
 

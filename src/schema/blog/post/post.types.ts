@@ -1,4 +1,4 @@
-import { Field, InputType, Int, ObjectType } from "type-graphql";
+import { Field, ID, InputType, Int, ObjectType, ArgsType } from "type-graphql";
 import { User } from "../../users/user/user.types";
 import { PostCategory } from "../category/category.types";
 import { Comment } from "../comment/comment.types";
@@ -32,6 +32,12 @@ export class CreatePostInput {
   @ArrayMinSize(1)
   @Field(() => [Int])
   categoryIds: number[];
+}
+
+@ArgsType()
+export class GetAllPostsArgs {
+  @Field(() => String)
+  category: string;
 }
 
 @ObjectType()
