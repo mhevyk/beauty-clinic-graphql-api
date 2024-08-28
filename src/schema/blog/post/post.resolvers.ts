@@ -1,5 +1,6 @@
 import {
   Arg,
+  Args,
   Authorized,
   FieldResolver,
   Int,
@@ -8,7 +9,7 @@ import {
   Resolver,
   Root,
 } from "type-graphql";
-import { CreatePostInput, Post } from "./post.types";
+import { CreatePostInput, GetAllPostsArgs, Post } from "./post.types";
 import { ROLES } from "../../../constants";
 import { Inject, Service } from "typedi";
 import { PostService } from "../../../services/blog/post.service";
@@ -20,8 +21,8 @@ export class PostResolver {
   constructor(@Inject() private readonly postService: PostService) {}
 
   @Query(() => [Post])
-  public async posts() {
-    return await this.postService.getAll();
+  public async posts(@Args() args: GetAllPostsArgs) {
+    return await this.postService.getAll(args);
   }
 
   @Query(() => Post)

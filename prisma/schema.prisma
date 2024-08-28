@@ -26,12 +26,6 @@ enum OrderStatus {
   CANCELED
 }
 
-model PostCategory {
-  id    Int    @id @default(autoincrement())
-  name  String @unique
-  posts Post[]
-}
-
 model User {
   id                 Int                @id @default(autoincrement())
   email              String             @unique
@@ -65,9 +59,16 @@ model Comment {
   createdAt DateTime @default(now())
 }
 
+model PostCategory {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+  slug  String @unique
+  posts Post[]
+}
+
 model Post {
   id         Int            @id @default(autoincrement())
-  title      String         @unique
+  title      String
   content    String
   viewsCount Int            @default(0)
   likesCount Int            @default(0)

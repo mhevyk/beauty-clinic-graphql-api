@@ -16,4 +16,7 @@ export class PostCategory {
 
   @Field()
   name: string;
+
+  @Field()
+  slug: string;
 }
