@@ -6,10 +6,11 @@ type CreatePostArgs = {
   content: string;
   authorId: number;
   categoryIds: number[];
+  wordsCount: number;
 };
 
 type GetAllPostsArgs = {
-  category: string;
+  category?: string;
 };
 
 @Service()
@@ -34,6 +35,7 @@ export class PostService extends DBService {
         author: true,
         categories: true,
         comments: true,
+        likes: true
       },
       ...filter,
     });
@@ -52,20 +54,16 @@ export class PostService extends DBService {
         categories: {
           connect: args.categoryIds.map((categoryId) => ({ id: categoryId })),
         },
+        wordsCount: args.wordsCount,
       },
     });
   }
 
-  public calculateEstimatedReadTime(content: string) {
-    const MARKDOWN_PATTERN = /<\/?[^>]+(>|$)/g;
+  public calculateEstimatedReadTime(wordsCount: number) {
     const WORDS_PER_MINUTE_READING_SPEED = 200;
 
-    const cleanedMakdown = content.replace(MARKDOWN_PATTERN, "");
-    const wordsCount = cleanedMakdown.split(/\s/g).length;
-    const estimatedReadTime = Math.ceil(
-      wordsCount / WORDS_PER_MINUTE_READING_SPEED
+    return Math.ceil(
+      wordsCount / WORDS_PER_MINUTE_READING_SPEED,
     );
-
-    return estimatedReadTime;
   }
 }

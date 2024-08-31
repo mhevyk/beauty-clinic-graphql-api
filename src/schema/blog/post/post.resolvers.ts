@@ -18,7 +18,8 @@ import APIError from "../../../errors/APIError";
 @Service()
 @Resolver(Post)
 export class PostResolver {
-  constructor(@Inject() private readonly postService: PostService) {}
+  constructor(@Inject() private readonly postService: PostService) {
+  }
 
   @Query(() => [Post])
   public async posts(@Args() args: GetAllPostsArgs) {
@@ -37,19 +38,24 @@ export class PostResolver {
   }
 
   @Authorized([ROLES.ADMIN])
-  @Mutation(() => Boolean)
+  @Mutation(() => Int)
   public async createPost(@Arg("input") input: CreatePostInput) {
-    await this.postService.create(input);
-    return true;
+    const { id } = await this.postService.create(input);
+    return id;
   }
 
   @FieldResolver(() => Int)
   public estimatedReadTime(@Root() post: Post) {
-    return this.postService.calculateEstimatedReadTime(post.content);
+    return this.postService.calculateEstimatedReadTime(post.wordsCount);
   }
 
   @FieldResolver(() => Int)
   public commentsCount(@Root() post: Post) {
     return post.comments.length;
+  }
+
+  @FieldResolver(() => Int)
+  public likesCount(@Root() post: Post) {
+    return post.likes.length;
   }
 }

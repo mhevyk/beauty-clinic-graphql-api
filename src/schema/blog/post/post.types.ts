@@ -6,10 +6,11 @@ import {
   ArrayMinSize,
   IsArray,
   IsInt,
-  IsNotEmpty,
+  IsNotEmpty, IsOptional,
   IsString,
   Length,
 } from "class-validator";
+import { Like } from "../like/like.types";
 
 @InputType()
 export class CreatePostInput {
@@ -21,6 +22,10 @@ export class CreatePostInput {
   @IsNotEmpty()
   @Field()
   content: string;
+
+  @IsNotEmpty()
+  @Field()
+  wordsCount: number;
 
   @IsNotEmpty()
   @IsInt()
@@ -36,8 +41,9 @@ export class CreatePostInput {
 
 @ArgsType()
 export class GetAllPostsArgs {
-  @Field(() => String)
-  category: string;
+  @IsOptional()
+  @Field(() => String, { nullable: true })
+  category?: string;
 }
 
 @ObjectType()
@@ -50,6 +56,9 @@ export class Post {
 
   @Field()
   content: string;
+  
+  @Field()
+  wordsCount: number;
 
   @Field(() => Int, {
     description: "Represents post estimated read time in minutes",
@@ -67,6 +76,9 @@ export class Post {
 
   @Field(() => Int)
   likesCount: number;
+
+  @Field(() => [Like])
+  likes: Like[];
 
   @Field(() => Int)
   commentsCount: number;

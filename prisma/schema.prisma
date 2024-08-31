@@ -39,6 +39,7 @@ model User {
   tokenVersion       Int                @default(0)
   orders             Order[]
   contactFormEntries ContactFormEntry[]
+  likes              Like[]
 }
 
 model ContactFormEntry {
@@ -70,14 +71,26 @@ model Post {
   id         Int            @id @default(autoincrement())
   title      String
   content    String
+  wordsCount Int
   viewsCount Int            @default(0)
-  likesCount Int            @default(0)
+  likes      Like[]
   authorId   Int
   author     User           @relation(fields: [authorId], references: [id])
   categories PostCategory[]
   comments   Comment[]
   createdAt  DateTime       @default(now())
   updatedAt  DateTime       @updatedAt
+}
+
+model Like {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  postId    Int
+  post      Post     @relation(fields: [postId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@unique([userId, postId])
 }
 
 model Employee {

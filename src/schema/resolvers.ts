@@ -11,6 +11,7 @@ import { TreatmentResolver } from "./treatments/treatment/treatment.resolvers";
 import { UserResolver } from "./users/user/user.resolvers";
 import { FileUploadResolver } from "./file-upload/file-upload.resolvers";
 import { TreatmentSessionResolver } from "./treatments/treatment-session/treatment-session.resolvers";
+import { LikeResolver } from "./blog/like/like.resolvers";
 
 export default [
   PostCategoryResolver,
@@ -26,4 +27,5 @@ export default [
   TreatmentResolver,
   TreatmentSessionResolver,
   FileUploadResolver,
+  LikeResolver
 ] as const;
