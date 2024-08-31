@@ -43,7 +43,15 @@ export class PostService extends DBService {
   }
 
   public async getById(id: number) {
-    return await this.db.post.findUnique({ where: { id } });
+    return await this.db.post.findUnique({
+      where: { id },
+      include: {
+        author: true,
+        categories: true,
+        comments: true,
+        likes: true,
+      },
+    });
   }
 
   public async create(args: CreatePostArgs) {
