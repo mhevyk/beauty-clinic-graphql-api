@@ -70,6 +70,7 @@ model PostCategory {
 model Post {
   id         Int            @id @default(autoincrement())
   title      String
+  summary    String // created separate field because it will be fetched frequently and to avoid long parsing
   content    String
   wordsCount Int
   viewsCount Int            @default(0)

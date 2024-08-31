@@ -21,6 +21,10 @@ export class CreatePostInput {
 
   @IsNotEmpty()
   @Field()
+  summary: string;
+
+  @IsNotEmpty()
+  @Field()
   content: string;
 
   @IsNotEmpty()
@@ -53,6 +57,9 @@ export class Post {
 
   @Field()
   title: string;
+
+  @Field()
+  summary: string;
 
   @Field()
   content: string;

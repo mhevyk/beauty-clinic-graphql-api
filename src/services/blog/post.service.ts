@@ -3,6 +3,7 @@ import { DBService } from "../db.service";
 
 type CreatePostArgs = {
   title: string;
+  summary: string;
   content: string;
   authorId: number;
   categoryIds: number[];
@@ -35,7 +36,7 @@ export class PostService extends DBService {
         author: true,
         categories: true,
         comments: true,
-        likes: true
+        likes: true,
       },
       ...filter,
     });
@@ -49,6 +50,7 @@ export class PostService extends DBService {
     return await this.db.post.create({
       data: {
         title: args.title,
+        summary: args.summary,
         content: args.content,
         author: { connect: { id: args.authorId } },
         categories: {
@@ -62,8 +64,6 @@ export class PostService extends DBService {
   public calculateEstimatedReadTime(wordsCount: number) {
     const WORDS_PER_MINUTE_READING_SPEED = 200;
 
-    return Math.ceil(
-      wordsCount / WORDS_PER_MINUTE_READING_SPEED,
-    );
+    return Math.ceil(wordsCount / WORDS_PER_MINUTE_READING_SPEED);
   }
 }
