@@ -18,8 +18,7 @@ import APIError from "../../../errors/APIError";
 @Service()
 @Resolver(Post)
 export class PostResolver {
-  constructor(@Inject() private readonly postService: PostService) {
-  }
+  constructor(@Inject() private readonly postService: PostService) {}
 
   @Query(() => [Post])
   public async posts(@Args() args: GetAllPostsArgs) {
@@ -42,6 +41,11 @@ export class PostResolver {
   public async createPost(@Arg("input") input: CreatePostInput) {
     const { id } = await this.postService.create(input);
     return id;
+  }
+
+  @FieldResolver(() => Int)
+  public isLiked(@Root() post: Post) {
+    return post.likes.some((like) => like.userId === post.author.id);
   }
 
   @FieldResolver(() => Int)

@@ -74,6 +74,9 @@ export class Post {
   @Field(() => Int)
   viewsCount: number;
 
+  @Field(() => Boolean)
+  isLiked: boolean;
+
   @Field(() => Int)
   likesCount: number;
 
