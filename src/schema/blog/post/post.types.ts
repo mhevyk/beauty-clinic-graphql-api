@@ -21,10 +21,6 @@ export class CreatePostInput {
 
   @IsNotEmpty()
   @Field()
-  summary: string;
-
-  @IsNotEmpty()
-  @Field()
   content: string;
 
   @IsNotEmpty()

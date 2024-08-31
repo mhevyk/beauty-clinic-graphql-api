@@ -1,9 +1,9 @@
 import { Service } from "typedi";
 import { DBService } from "../db.service";
+import { convert } from "html-to-text";
 
 type CreatePostArgs = {
   title: string;
-  summary: string;
   content: string;
   authorId: number;
   categoryIds: number[];
@@ -50,7 +50,7 @@ export class PostService extends DBService {
     return await this.db.post.create({
       data: {
         title: args.title,
-        summary: args.summary,
+        summary: this.parseSummary(args.content),
         content: args.content,
         author: { connect: { id: args.authorId } },
         categories: {
@@ -65,5 +65,45 @@ export class PostService extends DBService {
     const WORDS_PER_MINUTE_READING_SPEED = 200;
 
     return Math.ceil(wordsCount / WORDS_PER_MINUTE_READING_SPEED);
+  }
+
+  public parseSummary(content: string) {
+    const words = convert(content, {
+      baseElements: {
+        selectors: ["p"],
+      },
+      selectors: [
+        { selector: "img", format: "skip" },
+        { selector: "a", options: { ignoreHref: true } },
+      ],
+    })
+      .replace(/(\r\n|\n|\s){2,}/g, "$1") // remove duplicate spaces
+      .replace(/(\r\n|\n)/g, " ") // remove line breaks
+      .split(" ");
+
+    let summary = "";
+    let wordIndex = 0;
+    const maxChars = 131;
+
+    do {
+      if (wordIndex >= words.length) {
+        break;
+      }
+
+      if (wordIndex !== 0) {
+        summary += " ";
+      }
+
+      summary += words[wordIndex];
+      wordIndex++;
+    } while (summary.length <= maxChars);
+
+    while (summary.endsWith(".")) {
+      summary = summary.slice(0, -1);
+    }
+
+    summary += "...";
+
+    return summary;
   }
 }
