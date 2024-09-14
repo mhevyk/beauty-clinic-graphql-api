@@ -21,7 +21,12 @@ export default function setupExpressServer() {
   // if (IS_PRODUCTION) {
   app.use(
     cors({
-      origin: [process.env.CLIENT_URL!, "https://studio.apollographql.com"],
+      origin: [
+        process.env.CLIENT_URL!,
+        process.env.DEVELOPMENT_CLIENT_URL!,
+        process.env.DEVELOPMENT_PREVIEW_URL!,
+        process.env.APOLLO_DEV_SERVER_URL!,
+      ],
       credentials: true,
     })
   );

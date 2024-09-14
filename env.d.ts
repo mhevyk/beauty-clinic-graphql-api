@@ -4,6 +4,9 @@ declare global {
       readonly NODE_ENV: "development" | "production";
       readonly PORT: string;
       readonly CLIENT_URL: string;
+      readonly DEVELOPMENT_CLIENT_URL: string;
+      readonly DEVELOPMENT_PREVIEW_URL: string;
+      readonly APOLLO_DEV_SERVER_URL: string;
       readonly RECAPTCHA_KEY: string;
       readonly BLOB_READ_WRITE_TOKEN: string;
       readonly POSTGRES_PRISMA_URL: string;
