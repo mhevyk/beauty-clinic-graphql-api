@@ -36,7 +36,6 @@ export class PostService extends DBService {
         author: true,
         categories: true,
         comments: true,
-        likes: true,
       },
       ...filter,
     });

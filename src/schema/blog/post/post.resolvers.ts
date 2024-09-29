@@ -44,11 +44,6 @@ export class PostResolver {
   }
 
   @FieldResolver(() => Int)
-  public isLiked(@Root() post: Post) {
-    return post.likes.some((like) => like.userId === post.author.id);
-  }
-
-  @FieldResolver(() => Int)
   public estimatedReadTime(@Root() post: Post) {
     return this.postService.calculateEstimatedReadTime(post.wordsCount);
   }
@@ -56,10 +51,5 @@ export class PostResolver {
   @FieldResolver(() => Int)
   public commentsCount(@Root() post: Post) {
     return post.comments.length;
-  }
-
-  @FieldResolver(() => Int)
-  public likesCount(@Root() post: Post) {
-    return post.likes.length;
   }
 }

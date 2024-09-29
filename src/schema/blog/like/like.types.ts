@@ -1,17 +1,37 @@
 import { Field, InputType, Int, ObjectType } from "type-graphql";
 import { User } from "../../users/user/user.types";
-import { IsNotEmpty } from "class-validator";
+import { IsNotEmpty, IsOptional } from "class-validator";
 import { Post } from "../post/post.types";
 
 @InputType()
-export class ToggleLikeInput {
+export class SetLikeInput {
   @IsNotEmpty()
   @Field(() => Int)
   postId: number;
 
   @IsNotEmpty()
+  @Field()
+  isLiked: boolean;
+}
+
+@InputType()
+export class LikeDetailsInput {
+  @IsNotEmpty()
   @Field(() => Int)
-  userId: number;
+  postId: number;
+
+  @IsOptional()
+  @Field(() => Int, { nullable: true })
+  userId?: number;
+}
+
+@ObjectType()
+export class LikeDetails {
+  @Field(() => Int)
+  likesCount: number;
+
+  @Field()
+  isLiked: boolean;
 }
 
 @ObjectType()
