@@ -48,6 +48,11 @@ export class PostResolver {
     return this.postService.calculateEstimatedReadTime(post.wordsCount);
   }
 
+  @FieldResolver(() => String)
+  public image(@Root() post: Post) {
+    return this.postService.extractFirstImageUrl(post.content);
+  }
+
   @FieldResolver(() => Int)
   public commentsCount(@Root() post: Post) {
     return post.comments.length;

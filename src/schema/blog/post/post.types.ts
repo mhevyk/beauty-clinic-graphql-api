@@ -58,6 +58,9 @@ export class Post {
   summary: string;
 
   @Field()
+  image: string;
+
+  @Field()
   content: string;
   
   @Field()
