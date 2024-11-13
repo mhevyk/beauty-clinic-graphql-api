@@ -47,7 +47,11 @@ export class PostService extends DBService {
       include: {
         author: true,
         categories: true,
-        comments: true,
+        comments: {
+          include: {
+            user: true,
+          },
+        },
         likes: true,
       },
     });
@@ -112,5 +116,12 @@ export class PostService extends DBService {
     summary += "...";
 
     return summary;
+  }
+
+  public extractFirstImageUrl(content: string) {
+    const imgRegex = /<img.*?src="(.*?)"/;
+    const match = content.match(imgRegex);
+
+    return match ? match[1] : null;
   }
 }

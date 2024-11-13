@@ -2,7 +2,9 @@ import {
   Arg,
   Authorized,
   Ctx,
+  Int,
   Mutation,
+  Query,
   Resolver,
   UnauthorizedError,
 } from "type-graphql";
@@ -29,5 +31,10 @@ export class CommentResolver {
     }
 
     return this.commentService.create({ ...input, userId });
+  }
+
+  @Query(() => [Comment])
+  public async commentsForPost(@Arg("postId", () => Int) postId: number) {
+    return await this.commentService.getAllByPostId(postId);
   }
 }

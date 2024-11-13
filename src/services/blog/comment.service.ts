@@ -18,4 +18,13 @@ export class CommentService extends DBService {
       },
     });
   }
+
+  public async getAllByPostId(postId: number) {
+    return await this.db.comment.findMany({
+      where: { postId },
+      include: {
+        user: true,
+      },
+    });
+  }
 }
