@@ -48,7 +48,7 @@ export class PostResolver {
     return this.postService.calculateEstimatedReadTime(post.wordsCount);
   }
 
-  @FieldResolver(() => String)
+  @FieldResolver(() => String, { nullable: true })
   public image(@Root() post: Post) {
     return this.postService.extractFirstImageUrl(post.content);
   }

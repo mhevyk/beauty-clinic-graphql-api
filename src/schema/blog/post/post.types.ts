@@ -57,8 +57,8 @@ export class Post {
   @Field()
   summary: string;
 
-  @Field()
-  image: string;
+  @Field({ nullable: true })
+  image?: string;
 
   @Field()
   content: string;
