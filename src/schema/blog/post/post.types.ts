@@ -6,7 +6,8 @@ import {
   ArrayMinSize,
   IsArray,
   IsInt,
-  IsNotEmpty, IsOptional,
+  IsNotEmpty,
+  IsOptional,
   IsString,
   Length,
 } from "class-validator";
@@ -42,8 +43,18 @@ export class CreatePostInput {
 @ArgsType()
 export class GetAllPostsArgs {
   @IsOptional()
-  @Field(() => String, { nullable: true })
-  category?: string;
+  @Field(() => String, {
+    nullable: true,
+    description: "Category should be exactly macthed to filter correctly",
+  })
+  categorySlug?: string;
+
+  @IsOptional()
+  @Field(() => String, {
+    nullable: true,
+    description: "Search by title or content, search algorithm is case insensitive contains",
+  })
+  search?: string;
 }
 
 @ObjectType()
@@ -62,7 +73,7 @@ export class Post {
 
   @Field()
   content: string;
-  
+
   @Field()
   wordsCount: number;
 

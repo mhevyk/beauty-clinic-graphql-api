@@ -11,23 +11,33 @@ type CreatePostArgs = {
 };
 
 type GetAllPostsArgs = {
-  category?: string;
+  categorySlug?: string;
+  search?: string;
 };
 
 @Service()
 export class PostService extends DBService {
   public async getAll(args: GetAllPostsArgs) {
-    let filter;
+    let filter: Record<string, object> = {};
 
-    if (args.category) {
-      filter = {
-        where: {
-          categories: {
-            some: {
-              slug: args.category,
-            },
+    if (args.categorySlug) {
+      filter.where = {
+        ...filter.where,
+        categories: {
+          some: {
+            slug: args.categorySlug,
           },
         },
+      };
+    }
+
+    if (args.search) {
+      filter.where = {
+        ...filter.where,
+        OR: [
+          { title: { contains: args.search, mode: "insensitive" } },
+          { content: { contains: args.search, mode: "insensitive" } },
+        ],
       };
     }
 
